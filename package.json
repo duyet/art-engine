@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Plates and post cards drawn by code, for a browser, Node or an agent. No dependencies.",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "repository": "github:duyet/art-engine",
   "type": "module",
   "sideEffects": false,
@@ -30,7 +31,8 @@
     "node",
     "bin",
     "fonts",
-    "skills"
+    "skills",
+    "LICENSE.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",

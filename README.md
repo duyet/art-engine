@@ -69,4 +69,8 @@ The types in `src/index.d.ts` and `node/index.d.ts` describe the rest.
 - In Node, families older than the plates need a full canvas: pass `createCanvas` from a library such as `@napi-rs/canvas`.
 - Lettering in Node covers the letters of Geist (Latin and Vietnamese, among others). Another script needs `registerFont`; there is no text shaping.
 
-The drawings are original. The fonts in `fonts/` are under the SIL Open Font License; their licences are beside them.
+The drawings are original.
+
+## License
+
+The code and the drawings are under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): free for any noncommercial purpose. It does not cover the fonts in `fonts/`, which are under the SIL Open Font License (their licences are beside them), or give any right to the AnyRouter and duyet.net names and logos as marks.
