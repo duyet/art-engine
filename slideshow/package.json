@@ -1,0 +1,16 @@
+{
+  "name": "art-engine-slideshow",
+  "private": true,
+  "type": "module",
+  "description": "Four 1080x1350 slides with a plate, from a JSON file.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "node": ">=22.2"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

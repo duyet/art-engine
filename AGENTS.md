@@ -6,6 +6,7 @@ The plate engine for anyrouter.dev, duyet.net and Claude agents. Plain JavaScrip
   - `covers.js` slug to picture, frozen editions. `meaning.js` captions and words. `press.js` tools of a plate. `instruments.js`, `nature.js` the 18 plates. `palettes.js`, `brand.js` colors. `card.js` layout, presets, logo paths.
   - `cells.js`, `dial.js`, `grain.js`, `collage.js` families of older editions, `maths.js` free to use by name.
 - `node/`: `canvas.js` a small canvas (filled shapes only, no scaling), `font.js` TrueType outlines and kerning, `png.js`, `logo.js`.
+- `slideshow/`: four carousel slides from JSON. The one folder with a dependency (sharp, in its own `package.json`); run its tests there. Not in the published package.
 - `bin/art.js`: the command line. `skills/art-engine/SKILL.md` documents it for agents; change both together.
 - `test/editions.test.js`: what may never change. `test/reference/`: pictures made by the source repositories; never draw them again with this code.
 

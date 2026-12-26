@@ -1,0 +1,26 @@
+{
+  "series": "Example series",
+  "handle": "@example",
+  "hook": "Three small habits that keep a shared project calm",
+  "points": [
+    {
+      "heading": "Write down the why",
+      "panels": [
+        "A short note next to a decision saves the next reader an afternoon.",
+        "Say what you tried and left out, too."
+      ]
+    },
+    {
+      "heading": "Keep changes small",
+      "number": "1x"
+    },
+    {
+      "heading": "Check before you ship",
+      "panels": [
+        "Run the thing once as a user would.",
+        "Read your own diff from top to bottom.",
+        "Name what you did not test."
+      ]
+    }
+  ]
+}
