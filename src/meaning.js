@@ -128,6 +128,8 @@ export const PAINTED = {
     counts: "leaves = members",
   },
   terraces: {
+    site: "cv.duyet.net",
+    ground: "Cobalt",
     caption: "Each step holds its water and feeds the next: a pipeline, built by hand.",
     counts: "steps",
   },
