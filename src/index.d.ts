@@ -1,6 +1,7 @@
 export type Family = "cells" | "dial" | "grain" | "collage"
 /** `plate`: engraved and painted plates on panels of different paper. */
-export type Pattern = Family | "plate" | "curve" | "growth" | "field" | "tiling" | "chaos"
+export type Pattern =
+  Family | "plate" | "gouache" | "curve" | "growth" | "field" | "tiling" | "chaos"
 export type Site = "anyrouter" | "duyet" | "neutral"
 /** Hex colours under the names one family's drawings use; see `palettes` in PATTERNS. */
 export type Palette = Record<string, string | string[]>
@@ -21,6 +22,10 @@ export interface PlateFacts {
 /** The hidden meaning of each plate, in one line, and what a fact changes in it. */
 export const MEANING: Record<string, { caption: string; counts: string }>
 export const SUBJECTS: readonly string[]
+/** The same for the painted scenes, the `gouache` family. */
+export const PAINTED: Record<string, { caption: string; counts: string }>
+/** The paints of the `gouache` family on a ground mixed from a brand's own color (#rrggbb). */
+export function coatFor(brand: string): Record<string, string>
 /** Words of a slug or title, and the subject each picks. */
 export const WORDS: readonly (readonly [words: string, subject: string])[]
 /** The subject the words of a slug or title name, if any. */
@@ -36,7 +41,7 @@ export interface PatternInfo {
 export const PATTERNS: Record<Pattern, PatternInfo>
 
 export interface Cover {
-  pattern: Family | "plate"
+  pattern: Family | "plate" | "gouache"
   variant: string
   palette: string
   seed: number
@@ -107,7 +112,7 @@ export function draw(
 // ── Cards ───────────────────────────────────────────────────────────────────
 
 /** The colours of a card: a plate's, and which panel the type stands on. */
-export type CardColors = PlatePalette & { side?: "paper" | "deep" }
+export type CardColors = PlatePalette & { side?: "paper" | "deep" | "ground" }
 /** A full set of colours from one brand colour (#rrggbb), for a post about somebody else's product. */
 export function brandPalette(
   brand: string,
@@ -159,6 +164,8 @@ export interface CardOptions {
   numbers?: readonly { label: string; value: string }[]
   /** The logo of whoever the post is about, beside the house mark. */
   logo?: Logo
+  /** Painted cards: what the type stands on. The ground of the picture when left out. */
+  side?: "paper" | "deep" | "ground"
   colors?: CardColors
   /** 0 to 1; 0.75 when left out. */
   grain?: number

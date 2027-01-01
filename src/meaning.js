@@ -112,3 +112,31 @@ export function subjectOf(text) {
     .filter(Boolean)
   return found.sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))[0]
 }
+
+/* The same for the painted scenes, a list of their own: the plates and their words are frozen. */
+export const PAINTED = {
+  orchard: {
+    caption: "One branch feeds every fruit on it: one key, every model.",
+    counts: "fruits = models or parts",
+  },
+  current: {
+    caption: "The red thread never stops at a stone: a request finds the way past what is down.",
+    counts: "stones = what it gets round",
+  },
+  pond: {
+    caption: "Leaves of every size share one water: many hands, one pool.",
+    counts: "leaves = members",
+  },
+  terraces: {
+    caption: "Each step holds its water and feeds the next: a pipeline, built by hand.",
+    counts: "steps",
+  },
+  harvest: {
+    caption: "The wind moves everything but the tree: what stays when the tools change.",
+    counts: "nothing",
+  },
+  crossing: {
+    caption: "A small boat and one light to steer by: starting before the map is done.",
+    counts: "nothing",
+  },
+}

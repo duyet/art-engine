@@ -1,5 +1,6 @@
 /* Turns five colours, dark to light, and an accent into a palette for each of the four cover families.
    AnyRouter's own palettes come from here, and so does a card in a model lab's colours. */
+import { contrast, until } from "./brand.js"
 import { mix } from "./core.js"
 
 export function paletteFrom([c0, c1, c2, c3, c4], accent = c3) {
@@ -60,4 +61,34 @@ export const PAPERS = {
   Mist: papers("#cdd8d8", "#f5f4ec", "#e0cb96", "#a3b9c2", "#26404a", "#bf5230"),
   Moss: papers("#d0d6c0", "#f5f3e5", "#dfc688", "#a7bba0", "#2f3f33", "#b84d2d"),
   Rosewood: papers("#e2d0c6", "#f8f2e7", "#dcb58e", "#abbcbb", "#46302f", "#ad4330"),
+}
+
+/* One box of paint for everything painted: gold, cream, red, leaf and sky hardly change, so all sites look like one hand.
+   Only the ground does. paper, ink, chalk and spot are the same paints under the names a card uses. */
+export const coat = (ground, deep, more = {}) => {
+  const box = {
+    ground,
+    deep,
+    gold: "#d9a441",
+    cream: "#f7ecd2",
+    red: "#d8402a",
+    leaf: "#2c5a3c",
+    sky: "#8fb4ec",
+    ...more,
+  }
+  return { ...box, paper: box.cream, ink: deep, chalk: box.cream, spot: box.red }
+}
+export const COATS = {
+  Cobalt: coat("#3560c4", "#121a33"),
+  Night: coat("#1f2f63", "#0d1228", { sky: "#7f9fe0" }),
+  Lagoon: coat("#1f6f78", "#0c2429", { sky: "#8fcfd0" }),
+  Madder: coat("#b8352a", "#2a0f16", { red: "#f0783a", sky: "#f2a99a", leaf: "#274a3a" }),
+}
+
+/* The same box on a ground mixed from a brand's own color, for a post about somebody else's product. The ground stays deep
+   enough for cream type and light enough to part from the shade. */
+export const coatFor = (brand) => {
+  const dark = until(brand, "#0a0d16", (c) => contrast(c, "#f7ecd2") >= 4.6)
+  const ground = until(dark, "#ffffff", (c) => contrast(c, "#0a0d16") >= 1.7)
+  return coat(ground, mix(ground, "#07090f", 0.8), { sky: mix(ground, "#ffffff", 0.52) })
 }

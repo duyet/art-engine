@@ -4,7 +4,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { parseArgs } from "node:util"
 import { readLogo, renderCard, renderPlate } from "../node/index.js"
-import { brandPalette, CARD_SIZES, LATEST, layoutCard, MEANING, PRESETS } from "../src/index.js"
+import {
+  brandPalette,
+  CARD_SIZES,
+  LATEST,
+  layoutCard,
+  MEANING,
+  PAINTED,
+  PRESETS,
+} from "../src/index.js"
 
 const HELP = `art-engine: pictures drawn by code
 
@@ -67,7 +75,7 @@ function main() {
   const [command] = positionals
   if (v.help || !command) return console.log(HELP)
   if (command === "list") {
-    for (const [name, { caption, counts }] of Object.entries(MEANING))
+    for (const [name, { caption, counts }] of Object.entries({ ...MEANING, ...PAINTED }))
       console.log(`${name.padEnd(12)} ${caption}\n${" ".repeat(13)}--n: ${counts}`)
     return
   }
@@ -109,7 +117,7 @@ function main() {
     }
     const { cover, slug } = layoutCard(card)
     png = renderCard({ ...card, maxColors: colors })
-    what = `${cover.variant}: ${MEANING[cover.variant].caption} (slug ${slug}, edition ${edition})`
+    what = `${cover.variant}: ${{ ...MEANING, ...PAINTED }[cover.variant].caption} (slug ${slug}, edition ${edition})`
   }
   mkdirSync(dirname(v.out), { recursive: true })
   writeFileSync(v.out, png)

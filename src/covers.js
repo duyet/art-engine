@@ -34,12 +34,17 @@ const FIRST_PLATES =
   )
 /* printed plates: the slug's own words pick the subject, else its hash */
 const plates = (palettes, subjects = FIRST_PLATES) => [family("plate", subjects, palettes)]
+/* painted scenes, a draft until LATEST moves: patterns for the product, views for the writing */
+const PATTERNED = ["orchard", "current", "pond"]
+const VIEWS = ["terraces", "harvest", "crossing"]
+const paintings = (palettes, subjects) => [family("gouache", subjects, palettes)]
 const GLOW = ["Amber", "Copper", "Indigo", "Teal", "Plum"]
 
 const EDITIONS = {
   anyrouter: {
     1: four(GLOW, GLOW, GLOW, GLOW),
     2: plates(["Butter", "Sage", "Sky", "Clay", "Lilac", "Fern"]),
+    3: paintings(["Cobalt", "Night", "Madder"], PATTERNED),
   },
   duyet: {
     /* the picks of the first duyet.net preview */
@@ -56,9 +61,11 @@ const EDITIONS = {
       ["Quarry", "Harbour", "Orchard"],
     ),
     3: plates(["Kraft", "Stone", "Cyanotype", "Lichen", "Madder rose", "Slate blue"]),
+    4: paintings(["Cobalt", "Lagoon", "Night"], VIEWS),
   },
   neutral: {
     1: plates(["Linen", "Mist", "Moss", "Rosewood"]),
+    2: paintings(["Cobalt", "Night", "Lagoon", "Madder"], [...PATTERNED, ...VIEWS]),
   },
 }
 /* what a call without an edition gets; frozen like the editions themselves */
@@ -92,6 +99,7 @@ export function coverFor(slug, { site = "anyrouter", edition = FIRST[site] } = {
 export function coloursOf({ pattern, palette }) {
   const p = typeof palette === "object" ? palette : PATTERNS[pattern].palettes[palette]
   if (pattern === "plate") return { plain: p.tint, paper: p.paper, ink: p.ink }
+  if (pattern === "gouache") return { plain: p.ground, paper: p.paper, ink: p.ink }
   if (pattern === "cells") return { plain: p.tissue[2], paper: p.wall, ink: p.tissue[0] }
   if (pattern === "dial") return { plain: p.right, paper: p.left, ink: p.ink }
   if (pattern === "grain")

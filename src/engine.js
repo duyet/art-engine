@@ -1,3 +1,4 @@
+import { coatOf, painting } from "./brush.js"
 import { comb, culture, diatom, fibre, leaf, neuron, onion, pollen, stem, tissue } from "./cells.js"
 import { collage } from "./collage.js"
 import { clamp, floor, max, min, round } from "./core.js"
@@ -37,10 +38,11 @@ import {
   truchet,
   wind,
 } from "./maths.js"
-import { MEANING } from "./meaning.js"
-import { GLOW, PAPERS } from "./palettes.js"
+import { MEANING, PAINTED } from "./meaning.js"
+import { COATS, GLOW, PAPERS } from "./palettes.js"
 import { PLATES } from "./plates.js"
 import { sheetOf } from "./press.js"
+import { SCENES } from "./scenes.js"
 
 const glow = (family) =>
   Object.fromEntries(Object.entries(GLOW).map(([name, p]) => [name, p[family]]))
@@ -517,6 +519,22 @@ export const PATTERNS = {
       },
     },
     palettes: tones("Slate", "Madder", "Dusk", "Straw", "Night"),
+  },
+  gouache: {
+    name: "Painting",
+    still: 0,
+    sheet: coatOf,
+    variants: Object.fromEntries(
+      Object.entries(SCENES).map(([subject, scene]) => [
+        subject,
+        {
+          name: subject[0].toUpperCase() + subject.slice(1),
+          make: painting(scene),
+          note: PAINTED[subject].caption,
+        },
+      ]),
+    ),
+    palettes: COATS,
   },
 }
 
