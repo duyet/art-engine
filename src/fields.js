@@ -6,7 +6,7 @@ import { abs, clamp, cos, floor, max, min, PI, round, sin, sqrt, TAU } from "./c
 const count = (k, own, least, most) => clamp(round(k.facts.n ?? own), least, most)
 
 /* a cloud: round heaps on a flat foot, shade first and light last, every stroke bent round its heap */
-function cloud(k, u, v, size) {
+export function cloud(k, u, v, size) {
   const heaps = []
   for (let i = 0; i < 9; i++) {
     const t = (i + k.between(0.2, 0.8)) / 9,
@@ -67,7 +67,7 @@ function cloud(k, u, v, size) {
 }
 
 /* somebody, seen from far away, in a coat and a wide hat */
-function walker(k, x, y, size) {
+export function walker(k, x, y, size) {
   k.stroke(
     [
       [x - size * 0.06, y],
