@@ -29,9 +29,10 @@ const ONENI = {
   d: "M0.2852 0.0117Q0.2095 0.0117 0.1521 -0.0222Q0.0947 -0.0562 0.0627 -0.1167Q0.0308 -0.1772 0.0308 -0.2573Q0.0308 -0.3374 0.0627 -0.3982Q0.0947 -0.459 0.1521 -0.4932Q0.2095 -0.5273 0.2852 -0.5273Q0.3613 -0.5273 0.4185 -0.4932Q0.4756 -0.459 0.5076 -0.3982Q0.5396 -0.3374 0.5396 -0.2573Q0.5396 -0.1772 0.5076 -0.1167Q0.4756 -0.0562 0.4185 -0.0222Q0.3613 0.0117 0.2852 0.0117ZM0.2852 -0.0913Q0.3247 -0.0913 0.3538 -0.1113Q0.3828 -0.1313 0.3987 -0.1687Q0.4146 -0.2061 0.4146 -0.2573Q0.4146 -0.3091 0.3987 -0.3464Q0.3828 -0.3838 0.3538 -0.4041Q0.3247 -0.4243 0.2852 -0.4243Q0.2456 -0.4243 0.2163 -0.4041Q0.187 -0.3838 0.1711 -0.3464Q0.1553 -0.3091 0.1553 -0.2573Q0.1553 -0.2056 0.1711 -0.1685Q0.187 -0.1313 0.2163 -0.1113Q0.2456 -0.0913 0.2852 -0.0913Z",
 }
 
-const card = (file, siteArt, name, logo, title, line) => {
+/* `subject`: another scene than the site's own, on the same ground */
+const card = (file, siteArt, name, logo, title, line, subject) => {
   const preset = { site: "neutral", name, logo }
-  const png = renderCard({ preset, siteArt, title, line, maxColors: 256 })
+  const png = renderCard({ preset, siteArt, subject, title, line, maxColors: 256 })
   writeFileSync(join(out, `${file}.png`), png)
   console.log(`${file}.png  ${Math.round(png.length / 1024)} KB`)
 }
@@ -43,9 +44,18 @@ card(
   undefined,
   "AI news today, ranked every 30 minutes",
   "In English and Vietnamese. Every item links to its source.",
+  "digest",
 )
 card("aidr", "aidr.today", "aidr.today", undefined, "AI;DR", "AI news digest, ranked, with a short summary.")
-card("oma", "oma.duyet.net", "oma", OMA, "Open Managed Agents", "Open-source alternative to Claude Managed Agents.")
+card(
+  "oma",
+  "oma.duyet.net",
+  "oma",
+  OMA,
+  "Open Managed Agents",
+  "Open-source alternative to Claude Managed Agents.",
+  "sandpile",
+)
 card("oma-console", "oma.duyet.net", "oma", OMA, "Console", "Manage agents, sessions, and infrastructure.")
 card(
   "agentstate",
