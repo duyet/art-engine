@@ -65,3 +65,16 @@ test("canopy: every twig hangs on the trunk, and a branch is as thick as all it 
   assert.ok(tree.nodes.every((n, i) => n.from < i))
   assert.ok(Math.abs(wide[0] ** 2 - tips) < 1e-6)
 })
+
+test("canopy: a tree of any seed, in a wide or a narrow frame, reaches its light", () => {
+  for (const [w, h] of [
+    [1.38, 0.72],
+    [0.98, 1.02],
+    [0.9, 1.11],
+  ])
+    for (let seed = 1; seed <= 40; seed++) {
+      const tree = canopy({ ...space(seed), w, h, light: 400 })
+      for (let i = 0; i < 600 && !tree.done; i++) tree.step()
+      assert.ok(tree.fruit.length > 150, `seed ${seed} at ${w} by ${h}: ${tree.fruit.length}`)
+    }
+})

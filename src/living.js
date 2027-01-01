@@ -442,6 +442,9 @@ export function canopy({
       p[1] += (b.y - n.y) / b.d
       pulls.set(b.near, p)
     }
+    /* a trunk that sees no light yet goes on up */
+    if (!pulls.size && !fruit.length && buds.length && nodes[tip].y > h * 0.3)
+      return grow(tip, -PI / 2)
     const before = nodes.length
     for (const [i, [x, y]] of pulls)
       if (nodes[i].kids < 3) grow(i, atan2(y, x) + between(random, -0.22, 0.22))
