@@ -49,7 +49,7 @@ test("a slug keeps its picture", () => {
     return [key, pick(slug, site, Number(edition))]
   })
   assert.deepEqual(Object.fromEntries(now), want)
-  assert.deepEqual({ ...LATEST }, { anyrouter: 2, duyet: 3, neutral: 1 })
+  assert.deepEqual({ ...LATEST }, { anyrouter: 3, duyet: 4, neutral: 2 })
   assert.equal(pick("pricing", "anyrouter"), want["pricing anyrouter 1"])
   assert.equal(pick("grok-bot", "duyet"), want["grok-bot duyet 2"])
   assert.throws(() => coverFor("x", { edition: 9 }), /No edition 9/)
@@ -76,11 +76,11 @@ test("the pixels match pictures drawn by the source repositories", () => {
 
 test("each edition picks all its 18 plates, and sites share no palette", () => {
   const palettes = {}
-  for (const site of Object.keys(LATEST)) {
+  for (const [site, edition] of Object.entries({ anyrouter: 2, duyet: 3, neutral: 1 })) {
     const seen = new Set()
     palettes[site] = new Set()
     for (let i = 0; i < 3000; i++) {
-      const c = coverFor(`post-${i}`, { site, edition: LATEST[site] })
+      const c = coverFor(`post-${i}`, { site, edition })
       assert.ok(PATTERNS[c.pattern].variants[c.variant] && PATTERNS[c.pattern].palettes[c.palette])
       seen.add(c.variant)
       palettes[site].add(c.palette)

@@ -2,9 +2,8 @@
    drawing. It uses only what every 2D canvas has, so a page, Node and a Worker lay it out the same way. */
 import { contrast, until } from "./brand.js"
 import { max, min, mix, round } from "./core.js"
-import { coverFor, LATEST } from "./covers.js"
+import { coverFor, LATEST, siteArt } from "./covers.js"
 import { create, PATTERNS } from "./engine.js"
-import { SUBJECTS } from "./meaning.js"
 
 export const CARD_SIZES = {
   og: { w: 1200, h: 630 },
@@ -225,17 +224,23 @@ export function layoutCard(o) {
   const { site } = preset
   const edition = o.edition ?? LATEST[site]
   const slug = o.slug ?? slugOf(o.title)
-  const cover = coverFor(slug, { site, edition })
-  if (cover.pattern !== "plate")
+  const cover = o.siteArt ? siteArt(o.siteArt) : coverFor(slug, { site, edition })
+  const painted = cover.pattern === "gouache"
+  if (!painted && cover.pattern !== "plate")
     throw new Error(`Edition ${edition} of "${site}" has no plates; draw it with create()`)
   if (o.subject) {
-    if (!SUBJECTS.includes(o.subject))
-      throw new Error(`Unknown subject "${o.subject}". Use one of: ${SUBJECTS.join(", ")}`)
+    const subjects = Object.keys(PATTERNS[cover.pattern].variants)
+    if (!subjects.includes(o.subject))
+      throw new Error(`Unknown subject "${o.subject}". Use one of: ${subjects.join(", ")}`)
     cover.variant = o.subject
   }
-  const colors = { side: "paper", ...(o.colors ?? PATTERNS.plate.palettes[cover.palette]) }
+  const colors = {
+    side: painted ? "ground" : "paper",
+    ...(o.colors ?? PATTERNS[cover.pattern].palettes[cover.palette]),
+    ...(o.side ? { side: o.side } : {}),
+  }
   const tall = h >= w * 0.95
-  const split = tall ? round(h * 0.48) : round(w * 0.6)
+  const split = tall ? round(h * 0.48) : round(w * (painted ? 0.5 : 0.6))
   return {
     w,
     h,
@@ -263,7 +268,7 @@ export function drawCard(canvas, o) {
   const panel = (box, options) => {
     const c = createCanvas(box.w, box.h)
     create({
-      pattern: "plate",
+      pattern: cover.pattern,
       palette: colors,
       grain: o.grain ?? 0.75,
       font: o.plateFont ?? '"Instrument Serif", Georgia, serif',
@@ -278,9 +283,9 @@ export function drawCard(canvas, o) {
   panel(art, { variant: cover.variant, seed: cover.seed, facts: o.facts ?? {} })
 
   const ground = colors[colors.side]
-  const ink = colors.side === "deep" ? colors.chalk : colors.ink
+  const ink = ["deep", "ground"].includes(colors.side) ? colors.chalk : colors.ink
   const muted = until(mix(ink, ground, 0.26), ink, (c) => contrast(c, ground) >= 5.2)
-  const k = min(type.w / 720, type.h / 540)
+  const k = min(type.w / (cover.pattern === "gouache" ? 600 : 720), type.h / 540)
   const pad = 56 * k
   const width = type.w - pad - 44 * k
   const top = type.y + pad

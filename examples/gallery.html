@@ -35,11 +35,11 @@
   </form>
   <canvas id="card" width="1200" height="630" role="img" aria-label="Preview of the card"></canvas>
   <p id="note" role="status"></p>
-  <h2>The plates and what they mean</h2>
+  <h2>The pictures and what they mean</h2>
   <ul id="plates"></ul>
 </main>
 <script type="module">
-  import { brandPalette, create, drawCard, MEANING, PATTERNS } from "../src/index.js"
+  import { coatFor, create, drawCard, MEANING, PAINTED, PATTERNS } from "../src/index.js"
 
   const form = document.getElementById("form")
   const card = document.getElementById("card")
@@ -52,9 +52,9 @@
       const made = drawCard(card, {
         title, preset, size,
         ...(slug ? { slug } : {}),
-        ...(brand ? { colors: brandPalette(brand) } : {}),
+        ...(brand ? { colors: coatFor(brand) } : {}),
       })
-      note.textContent = `${made.cover.variant}: ${MEANING[made.cover.variant].caption} Slug ${made.slug}, edition ${made.edition}.`
+      note.textContent = `${made.cover.variant}: ${PAINTED[made.cover.variant].caption} Slug ${made.slug}, edition ${made.edition}.`
     } catch (error) {
       note.textContent = error.message
     }
@@ -70,7 +70,8 @@
   preview()
 
   const list = document.getElementById("plates")
-  const jobs = Object.entries(MEANING).map(([variant, { caption }], i) => {
+  const jobs = Object.entries({ ...PAINTED, ...MEANING }).map(([variant, { caption, ground }], i) => {
+    const painted = variant in PAINTED
     const item = list.appendChild(document.createElement("li"))
     const canvas = item.appendChild(document.createElement("canvas"))
     canvas.setAttribute("aria-hidden", "true")
@@ -80,7 +81,8 @@
       canvas.width = 640
       canvas.height = 480
       create({
-        pattern: "plate", variant, palette: palettes[(i * 5) % palettes.length], seed: 7 + i, grain: 0.75,
+        pattern: painted ? "gouache" : "plate", variant,
+        palette: painted ? (ground ?? "Cobalt") : palettes[(i * 5) % palettes.length], seed: 7 + i, grain: 0.75,
         font: '"Instrument Serif", serif', w: 640, h: 480,
       }).frame(canvas.getContext("2d"))
     }

@@ -5,8 +5,8 @@ import { PlateCanvas } from "./canvas.js"
 import { Font } from "./font.js"
 import { encodePng } from "./png.js"
 
-export { encodePng } from "./png.js"
 export { readLogo } from "./logo.js"
+export { encodePng } from "./png.js"
 
 const bundled = (file) => new Font(readFileSync(new URL(`../fonts/${file}`, import.meta.url)))
 const fonts = new Map()
@@ -35,7 +35,7 @@ export function drawPlate({
 }) {
   const cover = slug === undefined ? { pattern: "plate" } : coverFor(slug, { site, edition })
   const options = { ...cover, ...(subject ? { variant: subject } : {}), ...art }
-  if (options.pattern !== "plate" && !art.createCanvas)
+  if (!["plate", "gouache"].includes(options.pattern) && !art.createCanvas)
     throw new Error(
       `"${options.pattern}" needs a full canvas: pass createCanvas from a library such as @napi-rs/canvas`,
     )
