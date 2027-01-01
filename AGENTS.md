@@ -16,4 +16,5 @@ Rules:
 - Never edit the pins in `test/` to make a change pass. Add a variant or an edition.
 - `npm test` before every commit. After a visible change run `npm run examples` and look at the pictures.
 - No dependency, no logo or picture of a third party, no secret.
+- `npm run sites -- <folder>` draws the share cards of our other sites; add a site there, and commit its card in its own repo.
 - `node scripts/compare.js <other src>` proves that another copy draws the same.
