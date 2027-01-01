@@ -7,6 +7,7 @@ import { readLogo, renderCard, renderPlate } from "../node/index.js"
 import {
   brandPalette,
   CARD_SIZES,
+  coatFor,
   LATEST,
   layoutCard,
   MEANING,
@@ -28,6 +29,7 @@ const HELP = `art-engine: pictures drawn by code
   --n=N --share=S   facts the plate shows: a count, or a share from 0 to 1. Only true ones.
   --colors=N        2 to 256 colors, for a much smaller file
  card only
+  --site=...        the one picture of a site by its domain, e.g. aidr.today; list names them
   --line="..."      one line under the title
   --number="Label=Value"   a big figure; up to four times
   --logo=file.svg   the logo of whoever the post is about, made of filled paths
@@ -64,6 +66,7 @@ function main() {
       share: string,
       colors: string,
       logo: string,
+      site: string,
       brand: string,
       accent: string,
       out: string,
@@ -75,8 +78,10 @@ function main() {
   const [command] = positionals
   if (v.help || !command) return console.log(HELP)
   if (command === "list") {
-    for (const [name, { caption, counts }] of Object.entries({ ...MEANING, ...PAINTED }))
-      console.log(`${name.padEnd(12)} ${caption}\n${" ".repeat(13)}--n: ${counts}`)
+    for (const [name, { caption, counts, site }] of Object.entries({ ...MEANING, ...PAINTED }))
+      console.log(
+        `${name.padEnd(12)} ${caption}\n${" ".repeat(13)}--n: ${counts}${site ? `\n${" ".repeat(13)}--site=${site}` : ""}`,
+      )
     return
   }
   if (!["card", "plate"].includes(command)) fail(`Unknown command "${command}"`)
@@ -113,8 +118,14 @@ function main() {
         return { label: text.slice(0, at), value: text.slice(at + 1) }
       }),
       logo: v.logo && readLogo(readFileSync(v.logo, "utf8")),
-      colors: v.brand && brandPalette(v.brand, { accent: v.accent, dark: v.dark }),
+      siteArt: v.site,
     }
+    /* a brand's own color: the ground of a painting, or every ink of a plate */
+    if (v.brand)
+      card.colors =
+        layoutCard(card).cover.pattern === "gouache"
+          ? coatFor(v.brand)
+          : brandPalette(v.brand, { accent: v.accent, dark: v.dark })
     const { cover, slug } = layoutCard(card)
     png = renderCard({ ...card, maxColors: colors })
     what = `${cover.variant}: ${{ ...MEANING, ...PAINTED }[cover.variant].caption} (slug ${slug}, edition ${edition})`

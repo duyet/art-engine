@@ -1,6 +1,6 @@
 # art-engine
 
-Pictures drawn by code: engraved and painted plates, and post cards that carry one. Each plate has a hidden meaning. The same slug gives the same picture for ever. No dependencies and no build step; it runs in a browser and in Node 22.
+Pictures painted by code, and post cards that carry one. Each picture has a meaning: a post gets a scene that fits its words, and each site has a scene of its own. Older editions draw engraved plates. The same slug gives the same picture for ever. No dependencies and no build step; it runs in a browser and in Node 22.
 
 ![A card for a post about bringing your own key: a key lifts five pins to one line](examples/anyrouter-og.png)
 
@@ -55,7 +55,8 @@ For a live page with every plate, run `python3 -m http.server` here and open `ht
 | `slug`, `edition` | pick the picture; made from the title, and the newest edition, when left out |
 | `preset` | `anyrouter`, `duyet`, `neutral`, or your own `{ site, name, logo }` |
 | `size` | `og` 1200x630, `thumb` 1200x675, `square` 1080x1080, `portrait` 1080x1350, or `{ w, h }` |
-| `subject` | a plate by name, instead of the one the slug picks |
+| `subject` | a picture by name, instead of the one the slug picks |
+| `siteArt` | a domain such as `"aidr.today"`: the scene of that site, on its own ground |
 | `facts` | `{ n }` a count or `{ share }` 0 to 1, shown in the drawing |
 | `numbers` | up to four `{ label, value }` |
 | `logo` | the logo of whoever the post is about, passed in by you: `readLogo(svg)` |

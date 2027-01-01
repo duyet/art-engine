@@ -2,7 +2,7 @@
    drawing. It uses only what every 2D canvas has, so a page, Node and a Worker lay it out the same way. */
 import { contrast, until } from "./brand.js"
 import { max, min, mix, round } from "./core.js"
-import { coverFor, LATEST } from "./covers.js"
+import { coverFor, LATEST, siteArt } from "./covers.js"
 import { create, PATTERNS } from "./engine.js"
 
 export const CARD_SIZES = {
@@ -224,7 +224,7 @@ export function layoutCard(o) {
   const { site } = preset
   const edition = o.edition ?? LATEST[site]
   const slug = o.slug ?? slugOf(o.title)
-  const cover = coverFor(slug, { site, edition })
+  const cover = o.siteArt ? siteArt(o.siteArt) : coverFor(slug, { site, edition })
   const painted = cover.pattern === "gouache"
   if (!painted && cover.pattern !== "plate")
     throw new Error(`Edition ${edition} of "${site}" has no plates; draw it with create()`)

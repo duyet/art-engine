@@ -173,8 +173,24 @@ export function robot(k, x, y, size, o = {}) {
     }
   if (legs)
     for (const u of [-0.12, 0.12]) {
-      line(k, at([[u, -0.2], [u, -0.03]]), fine, "deep")
-      line(k, at([[u - 0.07, -0.02], [u + 0.07, -0.02]]), fine * 1.1, "deep")
+      line(
+        k,
+        at([
+          [u, -0.2],
+          [u, -0.03],
+        ]),
+        fine,
+        "deep",
+      )
+      line(
+        k,
+        at([
+          [u - 0.07, -0.02],
+          [u + 0.07, -0.02],
+        ]),
+        fine * 1.1,
+        "deep",
+      )
     }
   hands.forEach(([u, v], i) => {
     const side = i ? 1 : -1
@@ -190,14 +206,29 @@ export function robot(k, x, y, size, o = {}) {
     )
     dot(k, ...at([u, v]), fine * 0.85, colour)
   })
-  line(k, at([[0, -0.97], [0, -1.1]]), fine * 0.6, "deep")
+  line(
+    k,
+    at([
+      [0, -0.97],
+      [0, -1.1],
+    ]),
+    fine * 0.6,
+    "deep",
+  )
   dot(k, ...at([0, -1.13]), fine * 0.8, "red")
-  line(k, at([[0, -0.66], [0, -0.58]]), fine * 1.6, "deep")
+  line(
+    k,
+    at([
+      [0, -0.66],
+      [0, -0.58],
+    ]),
+    fine * 1.6,
+    "deep",
+  )
   part(body)
   part(head)
   k.fill(at(plate(-0.18, -0.91, 0.36, 0.2, 0.08)), face)
-  for (const u of [-0.08, 0.08])
-    dot(k, ...at([u + look * 0.03, -0.81]), size * 0.034, "gold")
+  for (const u of [-0.08, 0.08]) dot(k, ...at([u + look * 0.03, -0.81]), size * 0.034, "gold")
   k.fill(at(plate(-0.1, -0.5, 0.2, 0.13, 0.03)), { sky: 2, deep: 1 })
   dot(k, ...at([0.14, -0.29]), size * 0.025, "red")
 }

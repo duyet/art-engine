@@ -118,7 +118,7 @@ test("the command line writes a card and says what is wrong", () => {
       "--size=600x340",
       `--out=${out}`,
     ]
-    assert.match(execFileSync("node", [CLI, ...args], { encoding: "utf8" }), /right key/)
+    assert.match(execFileSync("node", [CLI, ...args], { encoding: "utf8" }), /a way to every door/)
     assert.deepEqual(sizeOf(readFileSync(out)), [600, 340])
     const bad = spawnSync("node", [CLI, "card", "--title=x"], { encoding: "utf8" })
     assert.equal(bad.status, 1)

@@ -3,7 +3,7 @@
    entry. To let new variants or palettes into the picks, add an edition and pass its number for new posts only. */
 import { mix } from "./core.js"
 import { PATTERNS } from "./engine.js"
-import { subjectOf } from "./meaning.js"
+import { PAINTED, sceneOf, subjectOf } from "./meaning.js"
 
 const CELLS = ["tissue", "leaf", "stem", "fibre", "culture", "onion", "neuron", "diatom"]
 const DIAL = [
@@ -34,9 +34,15 @@ const FIRST_PLATES =
   )
 /* printed plates: the slug's own words pick the subject, else its hash */
 const plates = (palettes, subjects = FIRST_PLATES) => [family("plate", subjects, palettes)]
-/* painted scenes, a draft until LATEST moves: patterns for the product, views for the writing */
-const PATTERNED = ["orchard", "current", "pond"]
-const VIEWS = ["terraces", "harvest", "crossing"]
+/* painted scenes: the slug's own words pick one, else its hash, from a list for the product or one for the writing */
+const PRODUCT =
+  "orchard current pond keys redact pigeonholes balance bonfire lanterns assistant sandbox flowerbed lines".split(
+    " ",
+  )
+const WRITING =
+  "terraces harvest crossing plots shelves village lines bonfire flowerbed assistant camera lanterns coffee".split(
+    " ",
+  )
 const paintings = (palettes, subjects) => [family("gouache", subjects, palettes)]
 const GLOW = ["Amber", "Copper", "Indigo", "Teal", "Plum"]
 
@@ -44,7 +50,7 @@ const EDITIONS = {
   anyrouter: {
     1: four(GLOW, GLOW, GLOW, GLOW),
     2: plates(["Butter", "Sage", "Sky", "Clay", "Lilac", "Fern"]),
-    3: paintings(["Cobalt", "Night", "Madder"], PATTERNED),
+    3: paintings(["Cobalt", "Night", "Madder"], PRODUCT),
   },
   duyet: {
     /* the picks of the first duyet.net preview */
@@ -61,17 +67,17 @@ const EDITIONS = {
       ["Quarry", "Harbour", "Orchard"],
     ),
     3: plates(["Kraft", "Stone", "Cyanotype", "Lichen", "Madder rose", "Slate blue"]),
-    4: paintings(["Cobalt", "Lagoon", "Night"], VIEWS),
+    4: paintings(["Cobalt", "Lagoon", "Night"], WRITING),
   },
   neutral: {
     1: plates(["Linen", "Mist", "Moss", "Rosewood"]),
-    2: paintings(["Cobalt", "Night", "Lagoon", "Madder"], [...PATTERNED, ...VIEWS]),
+    2: paintings(["Cobalt", "Night", "Lagoon", "Madder"], [...new Set([...PRODUCT, ...WRITING])]),
   },
 }
 /* what a call without an edition gets; frozen like the editions themselves */
 const FIRST = { anyrouter: 1, duyet: 2, neutral: 1 }
 /* what something new should pass. It moves when an edition is added, so keep the number beside what you publish */
-export const LATEST = Object.freeze({ anyrouter: 2, duyet: 3, neutral: 1 })
+export const LATEST = Object.freeze({ anyrouter: 3, duyet: 4, neutral: 2 })
 
 /* FNV-1a, then a final mix so that slugs that differ by one letter land far apart */
 export function hashOf(text) {
@@ -89,10 +95,23 @@ export function coverFor(slug, { site = "anyrouter", edition = FIRST[site] } = {
   const { pattern, variants, palettes } = pick(families, "family:")
   return {
     pattern,
-    variant: (pattern === "plate" && subjectOf(slug)) || pick(variants, "variant:"),
+    variant:
+      (pattern === "plate" && subjectOf(slug)) ||
+      (pattern === "gouache" && sceneOf(slug)) ||
+      pick(variants, "variant:"),
     palette: pick(palettes, "palette:"),
     seed: hashOf(slug) % 100000,
   }
+}
+
+/* the one picture of a site, by its domain: its own scene on its own ground */
+export function siteArt(site) {
+  const variant = Object.keys(PAINTED).find((v) => PAINTED[v].site === site)
+  if (!variant) {
+    const known = Object.values(PAINTED).flatMap((p) => p.site ?? [])
+    throw new Error(`No scene for "${site}". Use one of: ${known.join(", ")}`)
+  }
+  return { pattern: "gouache", variant, palette: PAINTED[variant].ground, seed: 3 }
 }
 
 /* What a layout needs beside the picture: the plain colour to show until it is drawn, and a paper and ink for type */

@@ -4,7 +4,7 @@
 
 ## Three rules
 
-1. **Editions are frozen.** Published links and scheduled posts keep their picture. Never edit an entry of `EDITIONS` (`src/covers.js`), a row of `WORDS` (`src/meaning.js`), a palette, or a drawing that is out. If `test/editions.test.js` fails, the change is wrong, not the number. Add a variant or an edition instead.
+1. **Editions are frozen.** Published links and scheduled posts keep their picture. Never edit an entry of `EDITIONS` (`src/covers.js`), a row of `WORDS` or `PAINTED_WORDS` (`src/meaning.js`), a palette, or a drawing that is out. If `test/editions.test.js` fails, the change is wrong, not the number. Add a variant or an edition instead.
 2. **A plate means something.** One subject, one idea, told in one line. If the caption does not explain why it is this drawing, it is not ready. A number in a drawing is a true one: a fact that is not known leaves the drawing its own number, which says nothing.
 3. **Original art only.** Never copy an artwork, a layout, a character or a logo, and commit no picture of somebody else's work. Another company's logo is never in this repository; the caller passes it in.
 
@@ -19,6 +19,15 @@
 7. Add its hash to `test/pictures.json`. Take it from the failure of the first test, and add only the new line.
 
 Now it can be drawn by name. To let slugs pick it, add an edition per site in `src/covers.js` with a list that has it, and raise `LATEST`. The lists of the editions before stay as they are. `WORDS` serves every edition, so a word for the new plate needs a list of its own for the new edition too.
+
+## Add a painted scene
+
+The newest editions are painted (`gouache`). A site has one scene of its own that shows what the site does: news is a newspaper, a sandbox is a box of sand.
+
+1. Write `export function name(k)` in `src/pages.js`, with the brush in `src/brush.js` (`k.stroke`, `k.fill`, `k.within`, `k.cloth`) and the things in `src/things.js`. Colors are the roles `ground deep gold cream red leaf sky`, or a mix such as `{ gold: 2, cream: 1 }`.
+2. Add it to `src/scenes.js`, and to `PAINTED` in `src/meaning.js` with its caption, `counts`, and `site` and `ground` if it belongs to a site.
+3. Look at it at 600x630, 1200x750 and 432x288. No readable words, no logo, no character of somebody else.
+4. Add its line to `looks` in `test/painted.json`. `PAINTED_WORDS` and the painted editions are frozen: a slug gets the new scene in the next edition.
 
 ## Add a preset
 

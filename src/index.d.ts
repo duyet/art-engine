@@ -16,14 +16,23 @@ export const ROLES: readonly (keyof PlatePalette)[]
 export interface PlateFacts {
   /** What the subject counts; see `counts` in MEANING. */
   n?: number
-  /** `diptych`: where the cut stands, 0 to 1. */
+  /** `diptych`: where the cut stands. `lines`: the part an agent wrote. 0 to 1. */
   share?: number
 }
 /** The hidden meaning of each plate, in one line, and what a fact changes in it. */
 export const MEANING: Record<string, { caption: string; counts: string }>
 export const SUBJECTS: readonly string[]
 /** The same for the painted scenes, the `gouache` family. */
-export const PAINTED: Record<string, { caption: string; counts: string }>
+export const PAINTED: Record<
+  string,
+  { caption: string; counts: string; site?: string; ground?: string }
+>
+/** Words of a slug or title, and the painted scene each picks. */
+export const PAINTED_WORDS: readonly (readonly [words: string, scene: string])[]
+/** The painted scene the words of a slug or title name, if any. */
+export function sceneOf(text: string): string | undefined
+/** The one picture of a site, by its domain ("aidr.today"); `site` in PAINTED lists them. */
+export function siteArt(site: string): Cover
 /** The paints of the `gouache` family on a ground mixed from a brand's own color (#rrggbb). */
 export function coatFor(brand: string): Record<string, string>
 /** Words of a slug or title, and the subject each picks. */
@@ -158,6 +167,8 @@ export interface CardOptions {
   edition?: number
   /** A plate by name, instead of the one the slug picks. */
   subject?: string
+  /** A domain from PAINTED: the card shows that site's own scene on its own ground. */
+  siteArt?: string
   /** What the plate shows. Only numbers that are true, best ones printed on the card. */
   facts?: PlateFacts
   /** Up to four big figures. */
