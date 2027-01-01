@@ -1,0 +1,1571 @@
+<!doctype html>
+<!-- The living pieces of art-engine in p5.js, on the viewer template of Anthropic's algorithmic-art skill.
+     `npm run examples` puts src/living.js and the paints in this file and writes examples/living.html. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Common ground: four living paintings</title>
+    <meta name="claude:search" content="An interactive p5.js studio with four generative paintings that run by simple rules: a net of veins that finds its way round a shut door, a crowd of voices that settles into lines, a sand pile in a box, and a tree that grows to the light. Pick a piece, change the seed, move the sliders, and click the canvas to touch it. Algorithmic art, generative art viewer.">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Anthropic Brand Colors */
+        :root {
+            --anthropic-dark: #141413;
+            --anthropic-light: #faf9f5;
+            --anthropic-mid-gray: #6f6d66;
+            --anthropic-light-gray: #e8e6dc;
+            --anthropic-orange: #d97757;
+            --anthropic-blue: #6a9bcc;
+            --anthropic-green: #788c5d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);
+            min-height: 100vh;
+            color: var(--anthropic-dark);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar h1 {
+            font-family: 'Lora', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .sidebar .subtitle {
+            color: var(--anthropic-mid-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        /* Control Sections */
+        .control-section {
+            margin-bottom: 32px;
+        }
+
+        .control-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--anthropic-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section h3::before {
+            content: '•';
+            color: var(--anthropic-orange);
+            font-weight: bold;
+        }
+
+        /* Seed Controls */
+        .seed-input {
+            width: 100%;
+            background: var(--anthropic-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--anthropic-light-gray);
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            outline: none;
+            border-color: var(--anthropic-orange);
+            box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1);
+            background: white;
+        }
+
+        .seed-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .regen-button {
+            margin-bottom: 0;
+        }
+
+        /* Parameter Controls */
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: var(--anthropic-light-gray);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #c86641;
+        }
+
+        .slider-container input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Color Pickers */
+        .color-group {
+            margin-bottom: 16px;
+        }
+
+        .color-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            margin-bottom: 4px;
+        }
+
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-container input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Buttons */
+        .button {
+            background: var(--anthropic-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: #c86641;
+            transform: translateY(-1px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: var(--anthropic-blue);
+        }
+
+        .button.secondary:hover {
+            background: #5a8bb8;
+        }
+
+        .button.tertiary {
+            background: var(--anthropic-green);
+        }
+
+        .button.tertiary:hover {
+            background: #6b7b52;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row .button {
+            flex: 1;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(20, 20, 19, 0.1);
+            background: white;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Loading State */
+        .loading {
+            padding: 48px 20px;
+            text-align: center;
+            color: var(--anthropic-mid-gray);
+        }
+
+        .pieces {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .pieces .button {
+            background: var(--anthropic-light);
+            color: var(--anthropic-dark);
+            border: 1px solid var(--anthropic-light-gray);
+        }
+
+        .pieces .button[aria-pressed="true"] {
+            background: var(--anthropic-dark);
+            color: var(--anthropic-light);
+        }
+
+        .button {
+            min-height: 44px;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--anthropic-blue);
+            outline-offset: 2px;
+        }
+
+        .hint {
+            font-family: 'Lora', serif;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-top: 16px;
+            max-width: 65ch;
+        }
+
+        #canvas-container canvas {
+            cursor: crosshair;
+            touch-action: pan-y;
+        }
+
+        /* Responsive - Stack on mobile */
+        @media (max-width: 860px) {
+            .container {
+                flex-direction: column;
+                padding: 12px;
+            }
+
+            .sidebar {
+                width: 100%;
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Control Sidebar -->
+        <div class="sidebar">
+            <h1 id="title">Common ground</h1>
+            <div class="subtitle" id="subtitle"></div>
+
+            <div class="control-section">
+                <h3>Piece</h3>
+                <div class="pieces" id="pieces"></div>
+            </div>
+
+            <!-- Seed Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Seed</h3>
+                <input type="number" id="seed-input" aria-label="Seed" min="1" class="seed-input" value="12345" onchange="updateSeed()">
+                <div class="seed-controls">
+                    <button class="button secondary" onclick="previousSeed()">← Prev</button>
+                    <button class="button secondary" onclick="nextSeed()">Next →</button>
+                </div>
+                <button class="button tertiary regen-button" onclick="randomSeedAndUpdate()">↻ Random</button>
+            </div>
+
+            <div class="control-section">
+                <h3>Parameters</h3>
+                <div id="parameters"></div>
+            </div>
+
+            <div class="control-section">
+                <h3>Colors</h3>
+                <div id="colors"></div>
+            </div>
+
+            <!-- Actions Section (ALWAYS KEEP THIS) -->
+            <div class="control-section">
+                <h3>Actions</h3>
+                <div class="button-row">
+                    <button class="button" onclick="initializeSystem()">Start again</button>
+                    <button class="button" id="pause" onclick="togglePause()">Pause</button>
+                </div>
+                <div class="button-row" style="margin-top: 8px">
+                    <button class="button" onclick="resetParameters()">Reset</button>
+                    <button class="button" id="save" onclick="saveCanvas(pieceName + '-' + params.seed, 'png')">Save PNG</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Canvas Area -->
+        <div class="canvas-area">
+            <div style="width: 100%; max-width: 1000px">
+                <div id="canvas-container">
+                    <div class="loading">Mixing the paint...</div>
+                </div>
+                <p class="hint" id="hint"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* The worlds themselves, the same code that the engine's still scenes run: src/living.js */
+        const LIVING = (() => {
+/* Four small worlds that run by a few rules. Nobody draws their pictures: they come out of the rules, one step at a time.
+   living/philosophy.md says what they are about. The scenes of emergent.js paint the state after some steps; the p5.js page
+   in living/ shows the same worlds alive.
+
+   All of them live in a space w wide and h high (an area of about 1), and take `random`, a seeded source of 0..1. They
+   know nothing of pixels or paint, so a picture is the same at any size. */
+const { abs, atan2, cos, floor, hypot, max, min, PI, round, sin, sqrt } = Math
+
+const between = (random, a, b) => a + (b - a) * random()
+
+/* points in a box, each as far as it can get from the ones before */
+const spread = (random, many, [x0, y0, x1, y1], from = []) => {
+  const out = []
+  for (let i = 0; i < many; i++) {
+    let best,
+      far = -1
+    for (let t = 0; t < 24; t++) {
+      const p = [between(random, x0, x1), between(random, y0, y1)],
+        d = min(...[...from, ...out].map((q) => hypot(p[0] - q[0], p[1] - q[1])), 9)
+      if (d > far) [best, far] = [p, d]
+    }
+    out.push(best)
+  }
+  return out
+}
+
+/* Veins. A net of thin tubes between one source and many doors. Each step one request goes to one door; a tube that carries
+   much grows wide, an idle one shrinks (the rule that slime molds and leaves live by). Requests that change their mind leave
+   loops in the net, so when a place is shut there is another way round.
+   `thrift`: high, one trunk and no spare; low, many ways. */
+function veins({ w, h, random, doors = 7, thrift = 0.5, cells = 900, pace = 0.12 }) {
+  const size = sqrt((w * h) / (cells * 0.866)),
+    cols = round(w / size),
+    rows = round(h / (size * 0.866)),
+    nodes = [],
+    edges = []
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++)
+      nodes.push({
+        x: ((i + 0.25 + (j % 2) / 2) / cols) * w + between(random, -0.34, 0.34) * size,
+        y: ((j + 0.5) / rows) * h + between(random, -0.34, 0.34) * size,
+        edges: [],
+        shut: false,
+      })
+  const join = (a, i, j) => {
+    if (i < 0 || i >= cols || j >= rows) return
+    const b = j * cols + i,
+      length = hypot(nodes[a].x - nodes[b].x, nodes[a].y - nodes[b].y)
+    nodes[a].edges.push(edges.length)
+    nodes[b].edges.push(edges.length)
+    edges.push({ a, b, length, wide: between(random, 0.5, 1), use: 0, flow: 0 })
+  }
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const a = j * cols + i,
+        odd = j % 2
+      join(a, i + 1, j)
+      join(a, i - 1 + odd, j + 1)
+      join(a, i + odd, j + 1)
+    }
+  const near = (x, y) => {
+      let best = 0,
+        d = 1e9
+      nodes.forEach((n, i) => {
+        const q = hypot(n.x - x, n.y - y)
+        if (q < d) [best, d] = [i, q]
+      })
+      return best
+    },
+    source = near(w * 0.13, h * between(random, 0.42, 0.58)),
+    home = [nodes[source].x, nodes[source].y],
+    exits = spread(random, doors, [w * 0.36, h * 0.1, w * 0.94, h * 0.9], [home]).map(([x, y]) => ({
+      node: near(x, y),
+      pressure: new Float64Array(nodes.length),
+    })),
+    N = nodes.length,
+    r = new Float64Array(N),
+    p = new Float64Array(N),
+    Ap = new Float64Array(N),
+    push = new Float64Array(N),
+    times = (v, out) => {
+      for (let i = 0; i < N; i++) out[i] = v[i] * 1e-7
+      for (const e of edges) {
+        const q = (e.pull * (v[e.a] - v[e.b])) / e.length
+        out[e.a] += q
+        out[e.b] -= q
+      }
+    }
+  let turn = 0
+  const world = { nodes, edges, source, exits, near }
+
+  /* the pressure that sends one request from the source to a door, by conjugate gradients from the last answer */
+  const solve = (exit, rounds) => {
+    const v = exit.pressure
+    push.fill(0)
+    push[source] = 1
+    push[exit.node] = -1
+    for (const e of edges) e.pull = nodes[e.a].shut || nodes[e.b].shut ? 1e-7 : e.wide
+    times(v, Ap)
+    let rr = 0
+    for (let i = 0; i < N; i++) {
+      r[i] = push[i] - Ap[i]
+      p[i] = r[i]
+      rr += r[i] * r[i]
+    }
+    for (let t = 0; t < rounds && rr > 1e-10; t++) {
+      times(p, Ap)
+      let pAp = 0
+      for (let i = 0; i < N; i++) pAp += p[i] * Ap[i]
+      const a = rr / pAp
+      let next = 0
+      for (let i = 0; i < N; i++) {
+        v[i] += a * p[i]
+        r[i] -= a * Ap[i]
+        next += r[i] * r[i]
+      }
+      for (let i = 0; i < N; i++) p[i] = r[i] + (next / rr) * p[i]
+      rr = next
+    }
+  }
+  world.step = (rounds = 60) => {
+    const open = exits.filter((e) => !nodes[e.node].shut)
+    if (!open.length) return
+    const exit = open[turn++ % open.length]
+    solve(exit, rounds)
+    let cost = 0
+    for (const e of edges) {
+      e.flow = (e.pull * (exit.pressure[e.a] - exit.pressure[e.b])) / e.length
+      e.use += (e.flow * e.flow - e.use) * min(1, 1.6 / open.length) * 0.6
+      e.want = e.use ** (1 / (1 + thrift))
+      cost += e.want ** thrift * e.length
+    }
+    /* there is only so much tube to go round */
+    const share = (0.9 / cost) ** (1 / thrift)
+    for (const e of edges) e.wide += (max(1e-5, e.want * share * 40) - e.wide) * pace
+  }
+  /* shut or open everything within `reach` of a place; gives back whether it is shut now */
+  world.toggle = (x, y, reach) => {
+    const hit = nodes.filter((n, i) => i !== source && hypot(n.x - x, n.y - y) < reach),
+      shut = !hit.some((n) => n.shut)
+    for (const n of hit) n.shut = shut
+    return shut
+  }
+  /* where a request at `node` goes next on its way to a door: downhill, the wide way more often */
+  world.next = (node, exit) => {
+    let sum = 0
+    const ways = []
+    for (const i of nodes[node].edges) {
+      const e = edges[i],
+        to = e.a === node ? e.b : e.a,
+        q = e.wide * (exit.pressure[node] - exit.pressure[to])
+      if (q > 0 && e.use > 1.2e-4 && !nodes[to].shut) {
+        ways.push([to, q * q])
+        sum += q * q
+      }
+    }
+    let t = random() * sum
+    for (const [to, q] of ways) {
+      t -= q
+      if (t <= 0) return to
+    }
+    return -1
+  }
+  /* lines of tubes wider than `least`, each from one fork to the next, so they can be painted in one go */
+  world.lines = (least) => {
+    const on = edges.map((e) => e.use > least),
+      kept = nodes.map((n) => n.edges.filter((i) => on[i])),
+      held = (i) => i === source || exits.some((e) => e.node === i)
+    /* a tube that leads nowhere is not a way */
+    const loose = nodes.map((_, i) => i).filter((i) => kept[i].length === 1)
+    while (loose.length) {
+      const i = loose.pop()
+      if (held(i) || kept[i].length !== 1) continue
+      const [q] = kept[i],
+        to = edges[q].a === i ? edges[q].b : edges[q].a
+      on[q] = false
+      kept[i] = []
+      kept[to] = kept[to].filter((j) => j !== q)
+      if (kept[to].length === 1) loose.push(to)
+    }
+    const end = (i) => kept[i].length !== 2 || held(i),
+      out = [],
+      walk = (from, first) => {
+        const path = [from],
+          use = []
+        let at = from,
+          i = first
+        while (i !== undefined && on[i]) {
+          on[i] = false
+          const e = edges[i]
+          at = e.a === at ? e.b : e.a
+          path.push(at)
+          use.push(e.use)
+          if (end(at)) break
+          i = kept[at].find((j) => on[j])
+        }
+        out.push({ points: path.map((n) => [nodes[n].x, nodes[n].y]), use })
+      }
+    nodes.forEach((_, i) => {
+      if (end(i)) for (const e of kept[i]) if (on[e]) walk(i, e)
+    })
+    nodes.forEach((_, i) => {
+      for (const e of kept[i]) if (on[e]) walk(i, e)
+    })
+    return out
+  }
+  return world
+}
+
+/* Digest. Many voices come in on the left, each going its own way. Each one only looks at its neighbours and turns as they
+   do; the doubt that keeps them apart fades on the way, and what is left on the right is a few lines one can read.
+   `doubt`: how far a voice may stray from its neighbours. */
+function digest({
+  w,
+  h,
+  random,
+  noise,
+  voices = 1100,
+  lines = 7,
+  doubt = 0.25,
+  swirl = 0.66,
+  reach = 0.055,
+}) {
+  const top = h * 0.14,
+    gap = (h * 0.72) / max(1, lines - 1),
+    rows = Array.from({ length: lines }, (_, i) => ({
+      y: lines === 1 ? h / 2 : top + gap * i,
+      end: w * (i ? between(random, 0.8, 0.97) : 0.97),
+      many: 0,
+    })),
+    calm = (x) => {
+      const t = min(1, max(0, (x / w - 0.3) / 0.34))
+      return t * t * (3 - 2 * t)
+    },
+    /* still at the edges, so what comes in on the left goes out on the right */
+    rumor = (x, y) => {
+      const side = (t) => min(1, max(0, t)) ** 2 * (3 - 2 * min(1, max(0, t)))
+      return (
+        (noise(x * 2.3, y * 2.3) - 0.5) *
+        side(x / 0.2) *
+        side((w * 0.68 - x) / (w * 0.3)) *
+        side(y / 0.1) *
+        side((h - y) / 0.1)
+      )
+    },
+    enter = (v, x) => {
+      v.x = x
+      v.y = between(random, 0, h)
+      v.a = between(random, -PI, PI)
+      v.hue = random()
+      v.long = between(random, 0.6, 1.5)
+      v.row = null
+      v.past = []
+      return v
+    },
+    flock = Array.from({ length: voices }, () => enter({}, between(random, -0.05, w * 0.95))),
+    wide = floor(w / reach) + 3,
+    world = { flock, rows, calm }
+  let stir = null
+  world.step = () => {
+    for (const q of rows) q.many = 0
+    for (const v of flock) if (v.row) v.row.many++
+    const bins = new Map(),
+      key = (x, y) => floor(y / reach + 1) * wide + floor(x / reach + 1)
+    for (const v of flock) {
+      const q = key(v.x, v.y)
+      if (bins.has(q)) bins.get(q).push(v)
+      else bins.set(q, [v])
+    }
+    for (const v of flock) {
+      const order = calm(v.x) * (stir ? min(1, hypot(v.x - stir[0], v.y - stir[1]) / 0.2) : 1)
+      let sx = cos(v.a),
+        sy = sin(v.a),
+        px = 0,
+        py = 0
+      const q = key(v.x, v.y)
+      for (const o of [-wide - 1, -wide, -wide + 1, -1, 0, 1, wide - 1, wide, wide + 1])
+        for (const u of bins.get(q + o) ?? []) {
+          const dx = u.x - v.x,
+            dy = u.y - v.y,
+            d = hypot(dx, dy)
+          if (d > reach || u === v) continue
+          sx += cos(u.a)
+          sy += sin(u.a)
+          if (d < reach * 0.4 && d > 0) {
+            px -= dx / d
+            py -= dy / d
+          }
+        }
+      /* rumors run in eddies. They are the curl of a noise field, so nobody piles up anywhere, and a steady drift to the
+         right carries all of it along: it is how one reads */
+      const many = hypot(sx, sy) || 1,
+        here = rumor(v.x, v.y),
+        ex = 1 + ((rumor(v.x, v.y + 0.01) - here) / 0.01) * swirl,
+        ey = -((rumor(v.x + 0.01, v.y) - here) / 0.01) * swirl,
+        pace = hypot(ex, ey),
+        free = 1 - order
+      /* a voice joins a line near it that still has room */
+      if (order <= 0.05) v.row = null
+      else if (!v.row) {
+        const load = (q) => abs(q.y - v.y) / gap + (q.many / voices) * lines * 2.5
+        v.row = rows.reduce((a, b) => (load(b) < load(a) ? b : a))
+        v.row.many++
+      }
+      const a =
+          atan2(ey * 0.75 + (sy / many) * pace * 0.25, ex * 0.75 + (sx / many) * pace * 0.25) +
+          between(random, -1, 1) * doubt * free,
+        fast = min(pace, 3.2) * free + order
+      v.vx = cos(a) * fast + px * 0.06 * free
+      v.vy = sin(a) * fast + py * 0.06 * free
+      if (v.row) v.vy = v.vy * free + max(-1, min(1, ((v.row.y - v.y) / gap) * 5)) * order
+      v.order = order
+    }
+    for (const v of flock) {
+      v.a = atan2(v.vy, v.vx)
+      v.past.push([v.x, v.y])
+      if (v.past.length > 22) v.past.shift()
+      v.x += v.vx * 0.0032
+      v.y += v.vy * 0.0032
+      if (v.x > (v.row ? v.row.end : w + 0.04) || v.x < -0.09)
+        enter(v, between(random, -0.08, -0.02))
+    }
+  }
+  /* a hand in the crowd: doubt comes back around it */
+  world.stir = (at) => {
+    stir = at
+  }
+  return world
+}
+
+/* Sandbox. The sand pile of Bak, Tang and Wiesenfeld: a cell that holds four grains topples, one to each side. Order of
+   toppling does not matter, and whatever goes over the wall is gone: nothing that happens in the box leaves the box. */
+function sandbox({ cols, rows, random, sites = 3, floor: level = 0 }) {
+  const sand = new Int32Array(cols * rows).fill(level),
+    fell = new Int32Array(cols * rows),
+    pairs = spread(random, floor(sites / 2), [cols * 0.08, rows * 0.16, cols * 0.4, rows * 0.84]),
+    places = pairs.flatMap(([x, y]) => [
+      [floor(x), floor(y)],
+      [cols - 1 - floor(x), floor(y)],
+    ])
+  if (sites % 2) places.unshift([floor(cols / 2), floor(rows / 2)])
+  let loose = []
+  const world = { cols, rows, sand, fell, places, lost: 0 }
+  world.drop = (x, y, grains) => {
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return
+    const i = y * cols + x
+    sand[i] += grains
+    if (sand[i] > 3) loose.push(i)
+  }
+  /* one round: every cell that is too high topples once. Gives back how many did */
+  world.settle = () => {
+    const now = loose,
+      give = (i, n) => {
+        const before = sand[i]
+        sand[i] += n
+        if (before < 4 && sand[i] > 3) loose.push(i)
+      }
+    loose = []
+    let many = 0
+    for (const i of now) {
+      const n = sand[i] >> 2
+      if (!n) continue
+      many++
+      sand[i] -= n * 4
+      fell[i] += n
+      const x = i % cols
+      if (x) give(i - 1, n)
+      else world.lost += n
+      if (x < cols - 1) give(i + 1, n)
+      else world.lost += n
+      if (i >= cols) give(i - cols, n)
+      else world.lost += n
+      if (i < cols * (rows - 1)) give(i + cols, n)
+      else world.lost += n
+    }
+    return many
+  }
+  return world
+}
+
+/* Canopy. A tree that is not told its shape: points of light hang in the air, each pulls the nearest twig, and is gone when
+   the twig gets there (space colonization, Runions and others). A branch is as thick as all it carries, the rule Leonardo
+   wrote down. `reach`: how far a twig can see light. `stride`: how far it grows in a step. */
+function canopy({
+  w,
+  h,
+  random,
+  noise,
+  light = 1100,
+  reach = 0.2,
+  stride = 0.011,
+  take = 0.026,
+}) {
+  const ground = h * 0.9,
+    foot = w * between(random, 0.44, 0.56),
+    buds = [],
+    nodes = [{ x: foot, y: ground, from: -1, kids: 0, born: 0 }],
+    fork = h * between(random, 0.66, 0.72)
+  for (let t = 0; buds.length < light && t < light * 30; t++) {
+    const x = between(random, w * 0.04, w * 0.96),
+      y = between(random, h * 0.04, h * 0.76),
+      u = (x - foot) / (w * 0.5),
+      v = (y - h * 0.42) / (h * 0.4)
+    /* a wide crown with gaps the sky shows through */
+    if (u * u + v * v < 1 && v < 0.8 - 0.6 * (1 - u * u) ** 2 && noise(x * 9, y * 9) > 0.42)
+      buds.push({ x, y, near: 0, d: 1e9 })
+  }
+  let age = 0
+  const fruit = [],
+    world = { nodes, buds, fruit, ground, done: false },
+    see = (i) => {
+      for (const b of buds) {
+        const d = hypot(nodes[i].x - b.x, nodes[i].y - b.y)
+        if (d < b.d) [b.near, b.d] = [i, d]
+      }
+    },
+    grow = (from, a) => {
+      const n = nodes[from]
+      nodes.push({
+        x: n.x + cos(a) * stride,
+        y: n.y + sin(a) * stride,
+        from,
+        kids: 0,
+        born: age,
+      })
+      n.kids++
+      see(nodes.length - 1)
+    }
+  see(0)
+  world.step = () => {
+    if (world.done) return
+    age++
+    const tip = nodes.length - 1
+    if (nodes[tip].y > fork && nodes.length < 400 && nodes[tip].born === age - 1)
+      return grow(tip, -PI / 2 + (noise(age * 0.06, 3) - 0.5) * 1.5)
+    const pulls = new Map()
+    for (const b of buds) {
+      if (b.d > reach) continue
+      const n = nodes[b.near],
+        p = pulls.get(b.near) ?? [0, 0]
+      p[0] += (b.x - n.x) / b.d
+      p[1] += (b.y - n.y) / b.d
+      pulls.set(b.near, p)
+    }
+    const before = nodes.length
+    for (const [i, [x, y]] of pulls)
+      if (nodes[i].kids < 3) grow(i, atan2(y, x) + between(random, -0.22, 0.22))
+    for (let i = buds.length - 1; i >= 0; i--)
+      if (buds[i].d < take) {
+        fruit.push({ x: buds[i].x, y: buds[i].y, node: buds[i].near, born: age, ripe: random() })
+        buds.splice(i, 1)
+      }
+    if (nodes.length === before || nodes.length > 9000) world.done = true
+  }
+  /* hang more light around a place */
+  world.shine = (x, y, many = 24, wide = 0.07) => {
+    for (let i = 0; i < many; i++) {
+      const a = between(random, 0, 2 * PI),
+        q = sqrt(random()) * wide,
+        b = { x: x + cos(a) * q, y: y + sin(a) * q, near: 0, d: 1e9 }
+      nodes.forEach((n, j) => {
+        const d = hypot(n.x - b.x, n.y - b.y)
+        if (d < b.d) [b.near, b.d] = [j, d]
+      })
+      buds.push(b)
+    }
+    world.done = false
+  }
+  /* the width of every twig, tips 1: areas add up where branches meet */
+  world.widths = () => {
+    const area = new Float64Array(nodes.length)
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      if (!nodes[i].kids) area[i] = 1
+      if (i) area[nodes[i].from] += area[i]
+    }
+    return area.map((a) => sqrt(a))
+  }
+  /* branches as whole lines, the trunk first: each goes on along its thickest child */
+  world.branches = (wide = world.widths()) => {
+    const heir = new Int32Array(nodes.length).fill(-1),
+      out = []
+    for (let i = 1; i < nodes.length; i++) {
+      const f = nodes[i].from
+      if (heir[f] < 0 || wide[i] > wide[heir[f]]) heir[f] = i
+    }
+    nodes.forEach((n, i) => {
+      if (i && heir[n.from] === i) return
+      const path = i ? [n.from, i] : [0]
+      for (let j = heir[i]; j >= 0; j = heir[j]) path.push(j)
+      out.push(path)
+    })
+    return out
+  }
+  return world
+}
+
+  return { veins, digest, sandbox, canopy }
+        })()
+        const COATS = {"Cobalt":{"ground":"#3560c4","deep":"#121a33","gold":"#d9a441","cream":"#f7ecd2","red":"#d8402a","leaf":"#2c5a3c","sky":"#8fb4ec","paper":"#f7ecd2","ink":"#121a33","chalk":"#f7ecd2","spot":"#d8402a"},"Night":{"ground":"#1f2f63","deep":"#0d1228","gold":"#d9a441","cream":"#f7ecd2","red":"#d8402a","leaf":"#2c5a3c","sky":"#7f9fe0","paper":"#f7ecd2","ink":"#0d1228","chalk":"#f7ecd2","spot":"#d8402a"},"Lagoon":{"ground":"#1f6f78","deep":"#0c2429","gold":"#d9a441","cream":"#f7ecd2","red":"#d8402a","leaf":"#2c5a3c","sky":"#8fcfd0","paper":"#f7ecd2","ink":"#0c2429","chalk":"#f7ecd2","spot":"#d8402a"},"Madder":{"ground":"#b8352a","deep":"#2a0f16","gold":"#d9a441","cream":"#f7ecd2","red":"#f0783a","leaf":"#274a3a","sky":"#f2a99a","paper":"#f7ecd2","ink":"#2a0f16","chalk":"#f7ecd2","spot":"#f0783a"}}
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // PIECES: what each one is, and what can be changed in it
+        // ═══════════════════════════════════════════════════════════════════════
+
+        const W = 1200
+        const H = 800
+        const S = Math.sqrt(W * H)
+        const PIECES = {
+            veins: {
+                name: 'Veins',
+                about: 'For AnyRouter. Requests leave one source for many doors. A way that is used grows wide, an idle one withers. Nobody plans the net.',
+                hint: 'Click a door or a vein to shut it, and watch the net find a way round. Click again to open it.',
+                coat: 'Cobalt',
+                sliders: {
+                    doors: ['Doors', 2, 16, 1, 9],
+                    thrift: ['Thrift (spare ways → one way)', 0.15, 0.85, 0.05, 0.35],
+                    pace: ['Memory (slow → quick to forget)', 0.02, 0.4, 0.02, 0.12],
+                    requests: ['Requests on the way', 0, 240, 10, 110],
+                },
+            },
+            digest: {
+                name: 'Digest',
+                about: 'For AI;DR. Everyone talks at once on the left. Each voice listens to its neighbors, doubt fades, and a few lines are left to read.',
+                hint: 'Move the pointer over the lines to bring doubt back, and take it away to let them settle.',
+                coat: 'Madder',
+                sliders: {
+                    voices: ['Voices', 200, 1800, 100, 1100],
+                    lines: ['Lines that are left', 2, 14, 1, 7],
+                    doubt: ['Doubt', 0, 1.2, 0.05, 0.25],
+                    swirl: ['Rumor', 0, 1.1, 0.05, 0.65],
+                },
+            },
+            sandbox: {
+                name: 'Sandbox',
+                about: 'For oma. A cell that holds four grains topples, one to each side. Whatever goes over the wall is gone, so nothing leaves the box.',
+                hint: 'Press and drag to pour sand. Red is what is toppling now.',
+                coat: 'Night',
+                sliders: {
+                    sites: ['Places it falls', 1, 9, 1, 1],
+                    floor: ['Grains on the floor', 0, 3, 1, 0],
+                    grains: ['Grains in a step', 1, 60, 1, 4],
+                    rounds: ['Topplings in a step', 1, 30, 1, 5],
+                },
+            },
+            canopy: {
+                name: 'Canopy',
+                about: 'For duyet.net. The tree is not told its shape. Twigs grow to the nearest light, and a branch is as thick as all it carries.',
+                hint: 'Click the sky to hang more light, and the tree will grow there.',
+                coat: 'Cobalt',
+                sliders: {
+                    light: ['Points of light', 150, 2400, 50, 1100],
+                    reach: ['How far a twig sees', 0.06, 0.4, 0.02, 0.2],
+                    take: ['Room between twigs', 0.016, 0.06, 0.002, 0.026],
+                    fruits: ['Fruit', 0, 120, 2, 40],
+                },
+            },
+        }
+        const PAINTS = { ground: 'Ground', gold: 'Gold', cream: 'Cream', red: 'Red' }
+
+        let pieceName = PIECES[location.hash.slice(1)] ? location.hash.slice(1) : 'veins'
+        let params = defaults(pieceName)
+        let world, art, cloth
+        let paused = false
+        let ready = false
+        let steps = 0
+
+        function defaults(name) {
+            const p = PIECES[name]
+            return {
+                seed: 7,
+                ...Object.fromEntries(Object.entries(p.sliders).map(([key, s]) => [key, s[4]])),
+                paint: { ...COATS[p.coat] },
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // THE BRUSH
+        // ═══════════════════════════════════════════════════════════════════════
+
+        /* a number in 0..1 that belongs to i: chance that does not touch the seeded stream */
+        const chance = (i, salt = 0) => {
+            const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453
+            return v - Math.floor(v)
+        }
+        const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+        /* { gold: 3, red: 1 } as a color, lighter or darker by t */
+        const mixed = (parts, t = 0) => {
+            const out = [0, 0, 0]
+            let sum = 0
+            for (const key in parts) {
+                const c = rgbOf(params.paint[key])
+                sum += parts[key]
+                for (let i = 0; i < 3; i++) out[i] += c[i] * parts[key]
+            }
+            return `rgb(${out.map((v) => Math.round(v / sum + ((t > 0 ? 255 : 0) - v / sum) * Math.abs(t)))})`
+        }
+        /* one mix in five tones, so that bristles differ */
+        const tones = (parts, vary = 0.14) => [-1, -0.45, 0, 0.5, 1].map((t) => mixed(parts, t * vary))
+
+        /* a stroke with bristles: thin lines side by side, each a tone of the paint */
+        function brush(g, points, width, paint, id, bristles = 4) {
+            const n = points.length
+            if (n < 2) return
+            const c = g.drawingContext
+            c.lineCap = 'round'
+            c.lineJoin = 'round'
+            c.lineWidth = (width / bristles) * 1.45
+            for (let b = 0; b < bristles; b++) {
+                const off = (bristles === 1 ? 0 : b / (bristles - 1) - 0.5) * width * 0.78
+                c.strokeStyle = paint[Math.floor(chance(id, b + 1) * paint.length)]
+                c.beginPath()
+                let px, py
+                for (let i = 0; i < n; i++) {
+                    const a = points[Math.max(0, i - 1)],
+                        d = points[Math.min(n - 1, i + 1)],
+                        len = Math.hypot(d[0] - a[0], d[1] - a[1]) || 1,
+                        x = points[i][0] - ((d[1] - a[1]) / len) * off,
+                        y = points[i][1] + ((d[0] - a[0]) / len) * off
+                    if (!i) c.moveTo(x, y)
+                    else if (i < n - 1 && i > 1) c.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2)
+                    else if (i > 1) c.quadraticCurveTo(px, py, x, y)
+                    else if (n === 2) c.lineTo(x, y)
+                    px = x
+                    py = y
+                }
+                c.stroke()
+            }
+        }
+        /* the ground, painted once with long strokes */
+        function groundCloth(parts, top = 0, foot = H, g) {
+            const at = typeof parts === 'function' ? parts : () => parts
+            if (!g) {
+                g = createGraphics(W, H)
+                g.pixelDensity(1)
+            }
+            let id = top
+            for (let y = top; y < foot + 12; y += 11)
+                for (let x = -80 * chance(y, 9); x < W; id++) {
+                    const len = 140 + 220 * chance(id, 3),
+                        v = y + (chance(id, 4) - 0.5) * 8
+                    brush(g, [[x, v], [x + len / 2, v + 2], [x + len, v + 5]], 20, tones(at(x / W, y / H), 0.06), id, 7)
+                    x += len * 0.7
+                }
+            return g
+        }
+        const spot = (x, y, r, parts, t = 0) => {
+            noStroke()
+            fill(mixed(parts, t))
+            circle(x, y, r * 2)
+        }
+        const put = (p) => [p[0] * S, p[1] * S]
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // ONE ARTIST FOR EACH WORLD: start() once, step() and paint() each frame
+        // ═══════════════════════════════════════════════════════════════════════
+
+        const space = () => ({
+            w: W / S,
+            h: H / S,
+            random: () => random(),
+            noise: (x, y) => noise(x + 40, y + 40),
+        })
+
+        const ARTISTS = {
+            veins: {
+                start() {
+                    world = LIVING.veins({ ...space(), doors: params.doors, thrift: params.thrift, pace: params.pace })
+                    cloth = groundCloth({ ground: 4, deep: 1 })
+                    const c = cloth.drawingContext
+                    c.globalAlpha = 0.3
+                    c.strokeStyle = mixed({ ground: 1, sky: 1 })
+                    world.edges.forEach((e, i) => {
+                        c.lineWidth = 1 + 1.5 * chance(i)
+                        c.beginPath()
+                        c.moveTo(world.nodes[e.a].x * S, world.nodes[e.a].y * S)
+                        c.lineTo(world.nodes[e.b].x * S, world.nodes[e.b].y * S)
+                        c.stroke()
+                    })
+                    c.globalAlpha = 1
+                    art = { requests: [], warm: 30 }
+                    for (let i = 0; i < art.warm; i++) world.step()
+                },
+                step() {
+                    world.step()
+                    while (art.requests.length < params.requests) art.requests.push(this.send({ id: art.requests.length }))
+                    art.requests.length = Math.min(art.requests.length, params.requests)
+                    for (const r of art.requests) {
+                        r.t += r.fast
+                        if (r.t < 1) continue
+                        r.from = r.to
+                        r.t = 0
+                        r.to = r.from === r.exit.node ? -1 : world.next(r.from, r.exit)
+                        if (r.to < 0) this.send(r)
+                    }
+                },
+                send(r) {
+                    const open = world.exits.filter((e) => !world.nodes[e.node].shut)
+                    r.exit = open.length ? random(open) : world.exits[0]
+                    r.from = world.source
+                    r.to = world.next(r.from, r.exit)
+                    if (r.to < 0) r.to = r.from
+                    r.t = random()
+                    r.fast = random(0.07, 0.2)
+                    return r
+                },
+                paint() {
+                    image(cloth, 0, 0)
+                    const lines = world.lines(0.00012),
+                        c = drawingContext,
+                        coat = (colors, by, dx) => {
+                            c.lineCap = 'round'
+                            lines.forEach((l, i) => {
+                                c.strokeStyle = colors[i % colors.length]
+                                for (let j = 0; j < l.use.length; j++) {
+                                    /* through the middles of the tubes, so that corners are soft */
+                                    const p = l.points,
+                                        mid = (a, b) => [((a[0] + b[0]) / 2) * S + dx, ((a[1] + b[1]) / 2) * S + dx],
+                                        from = j ? mid(p[j - 1], p[j]) : [p[0][0] * S + dx, p[0][1] * S + dx],
+                                        to = mid(p[j], p[j + 1])
+                                    c.lineWidth = S * (0.0035 + 0.034 * l.use[j] ** 0.36) * by
+                                    c.beginPath()
+                                    c.moveTo(...from)
+                                    c.quadraticCurveTo(p[j][0] * S + dx, p[j][1] * S + dx, ...to)
+                                    if (j === l.use.length - 1) c.lineTo(p[j + 1][0] * S + dx, p[j + 1][1] * S + dx)
+                                    c.stroke()
+                                }
+                            })
+                        }
+                    coat([mixed({ deep: 2, ground: 1 })], 1.45, 6)
+                    coat(tones({ gold: 3, red: 1, deep: 1 }), 1.25, 0)
+                    coat(tones({ gold: 1 }, 0.08), 0.95, 0)
+                    coat(tones({ gold: 1, cream: 2 }, 0.05), 0.35, -1.5)
+                    for (const r of art.requests) {
+                        const a = world.nodes[r.from],
+                            b = world.nodes[r.to]
+                        if (!a || !b) continue
+                        const x = lerp(a.x, b.x, r.t) * S,
+                            y = lerp(a.y, b.y, r.t) * S
+                        spot(x + 1.5, y + 2, 5, { deep: 1 })
+                        spot(x, y, 4.6, r.id % 3 ? { red: 1 } : { cream: 1 })
+                    }
+                    const colors = [{ red: 1 }, { sky: 1 }, { cream: 1 }, { leaf: 2, gold: 1 }]
+                    world.exits.forEach((e, i) => {
+                        const n = world.nodes[e.node],
+                            [x, y] = put([n.x, n.y])
+                        spot(x + 5, y + 6, 33, { deep: 1 })
+                        spot(x, y, 32, n.shut ? { deep: 2, ground: 1 } : { gold: 1 })
+                        if (n.shut) return
+                        spot(x, y, 25, colors[i % 4], -0.06)
+                        spot(x - 2, y - 3, 20, colors[i % 4], 0.08)
+                        spot(x - 8, y - 10, 5, i % 4 === 2 ? { gold: 1 } : { cream: 1 })
+                    })
+                    for (const n of world.nodes) if (n.shut) spot(n.x * S, n.y * S, 5, { deep: 1 })
+                    const [x, y] = put([world.nodes[world.source].x, world.nodes[world.source].y])
+                    spot(x + 8, y + 10, 54, { deep: 1 })
+                    spot(x, y, 53, { red: 3, deep: 1 })
+                    spot(x - 5, y - 6, 45, { red: 1 })
+                    for (let j = 0; j < 9; j++) {
+                        const a = -2.9 + j * 0.2
+                        brush(window, [0.4, 0.62, 0.78].map((q) => [x + cos(a) * 50 * q, y + sin(a) * 50 * q]), 5, tones({ red: 1, gold: 2 }), j, 2)
+                    }
+                },
+                touch(x, y) {
+                    world.toggle(x / S, y / S, 0.045)
+                },
+            },
+
+            digest: {
+                start() {
+                    world = LIVING.digest({ ...space(), voices: params.voices, lines: params.lines, doubt: params.doubt, swirl: params.swirl })
+                    cloth = groundCloth((x) => ({ ground: 5, deep: 0.3 + 2.2 * (1 - x) }))
+                    for (let i = 0; i < 90; i++) world.step()
+                    art = {
+                        paints: [
+                            { gold: 1 }, { sky: 1 }, { red: 1, gold: 1 }, { cream: 1 },
+                            { ground: 1, deep: 3 }, { red: 1 }, { gold: 1 }, { sky: 1, cream: 2 },
+                        ].map((p) => tones(p)),
+                        cream: tones({ cream: 1 }, 0.07),
+                        gold: tones({ gold: 1 }, 0.1),
+                    }
+                },
+                step() {
+                    const over = mouseX > 0 && mouseX < W && mouseY > 0 && mouseY < H && (movedX || movedY || mouseIsPressed)
+                    if (over) art.stirred = 40
+                    world.stir(art.stirred-- > 0 ? [mouseX / S, mouseY / S] : null)
+                    world.step()
+                },
+                paint() {
+                    image(cloth, 0, 0)
+                    const flock = world.flock
+                    for (let pass = 0; pass < 2; pass++)
+                        for (let i = 0; i < flock.length; i++) {
+                            const v = flock[i],
+                                calm = v.order ?? 0
+                            if (calm > 0.5 !== !!pass || v.past.length < 3) continue
+                            const head = v.row === world.rows[0],
+                                own = v.hue >= calm * 1.25 - 0.12,
+                                paint = own ? art.paints[Math.floor(v.hue * 8)] : head ? art.gold : art.cream,
+                                path = v.past.slice(Math.round((1 - Math.min(1, v.long * 0.8)) * 6)).filter((_, j, all) => j % 4 === 0 || j === all.length - 1).map(put)
+                            brush(window, path, S * (0.009 + 0.005 * v.long * (1 - calm) + (head ? 0.01 : 0.005) * calm), paint, i, 3)
+                        }
+                },
+            },
+
+            sandbox: {
+                start() {
+                    const size = 9.6,
+                        cols = 117,
+                        rows = 75
+                    world = LIVING.sandbox({ cols, rows, random: () => random(), sites: params.sites, floor: params.floor })
+                    art = {
+                        size,
+                        x0: (W - cols * size) / 2,
+                        y0: (H - rows * size) / 2,
+                        shown: new Int8Array(cols * rows).fill(-1),
+                        heat: new Uint8Array(cols * rows),
+                        fell: new Int32Array(cols * rows),
+                        sand: [{ deep: 3, ground: 1 }, { sky: 2, ground: 1 }, { gold: 1 }, { cream: 1 }].map((p) => tones(p, 0.1)),
+                        hot: [{ red: 1, deep: 2 }, { red: 2, deep: 1 }, { red: 1 }, { red: 1, gold: 1 }].map((p) => tones(p, 0.1)),
+                    }
+                    cloth = groundCloth({ gold: 3, red: 1, deep: 0.4 })
+                    image(cloth, 0, 0)
+                    noStroke()
+                    fill(mixed({ deep: 1 }))
+                    rect(art.x0 - 7, art.y0 - 8, cols * size + 11, rows * size + 12)
+                    const first = Math.round((cols * rows * 1.5) / world.places.length)
+                    for (const [x, y] of world.places) world.drop(x, y, first)
+                    while (world.settle());
+                    art.fell.set(world.fell)
+                },
+                step() {
+                    for (let i = 0; i < params.grains; i++) {
+                        const [x, y] = world.places[(steps + i) % world.places.length]
+                        world.drop(x, y, 1)
+                    }
+                    if (mouseIsPressed) {
+                        const x = Math.floor((mouseX - art.x0) / art.size),
+                            y = Math.floor((mouseY - art.y0) / art.size)
+                        world.drop(x, y, 40)
+                    }
+                    for (let i = 0; i < params.rounds; i++) world.settle()
+                },
+                paint() {
+                    const c = drawingContext,
+                        { size, x0, y0, shown, heat, fell } = art
+                    for (let i = 0; i < shown.length; i++) {
+                        if (world.fell[i] !== fell[i]) heat[i] = 3
+                        else if (heat[i]) heat[i]--
+                        fell[i] = world.fell[i]
+                        const v = Math.min(3, world.sand[i]),
+                            now = v + (heat[i] ? 4 : 0)
+                        if (shown[i] === now) continue
+                        shown[i] = now
+                        const x = x0 + (i % world.cols) * size,
+                            y = y0 + Math.floor(i / world.cols) * size,
+                            paint = (heat[i] ? art.hot : art.sand)[v]
+                        /* a short flat stroke: three bristles */
+                        for (let b = 0; b < 3; b++) {
+                            c.fillStyle = paint[Math.floor(chance(i, b) * 5)]
+                            c.fillRect(x, y + (b * size) / 3, size + 0.3, size / 3 + 0.3)
+                        }
+                    }
+                },
+            },
+
+            canopy: {
+                start() {
+                    world = LIVING.canopy({ ...space(), light: params.light, reach: params.reach, take: params.take })
+                    const land = world.ground * S
+                    cloth = groundCloth((_, v) => ({ ground: 5, sky: 2.2 * v ** 1.5 }))
+                    const c = cloth.drawingContext,
+                        sun = [W * (world.nodes[0].x * S < W / 2 ? 0.8 : 0.2), H * 0.22]
+                    for (let i = 0; i < 260; i++) {
+                        const a = chance(i, 1) * 6.283,
+                            q = S * 0.1 * (1 + chance(i, 2) ** 2 * 3.2)
+                        c.globalAlpha = Math.max(0, 0.75 - q / (S * 0.5))
+                        brush(cloth, [0, 0.1, 0.2].map((d) => [sun[0] + Math.cos(a + d) * q, sun[1] + Math.sin(a + d) * q]), 8, tones({ ground: 2, gold: 2, cream: 1 }), i, 3)
+                    }
+                    c.globalAlpha = 1
+                    c.fillStyle = mixed({ gold: 2, cream: 1 })
+                    c.beginPath()
+                    c.arc(...sun, S * 0.08, 0, 6.3)
+                    c.fill()
+                    for (let i = 0; i < 9; i++) {
+                        const q = S * 0.008 * (i + 0.6)
+                        brush(cloth, Array.from({ length: 26 }, (_, j) => [sun[0] + Math.cos(j / 4) * q, sun[1] + Math.sin(j / 4) * q]), 8, tones({ gold: 2, cream: 1 }, 0.1), i, 3)
+                    }
+                    groundCloth({ leaf: 3, deep: 1.4, gold: 0.5 }, land, H, cloth)
+                    for (let i = 0; i < 150; i++) {
+                        const x = chance(i, 5) * W,
+                            y = land + chance(i, 6) * (H - land)
+                        brush(cloth, [[x, y + 12], [x + 8 * (chance(i, 7) - 0.5), y - 4 - 14 * chance(i, 8)]], 4, tones(i % 3 ? { leaf: 1 } : { gold: 1 }), i, 2)
+                    }
+                    art = {
+                        rest: 0,
+                        greens: [
+                            { leaf: 3, deep: 2 }, { leaf: 1 }, { leaf: 4, gold: 1 }, { leaf: 2, gold: 1 },
+                            { leaf: 1, gold: 1 }, { leaf: 2, sky: 1 }, { gold: 3, leaf: 1 },
+                        ].map((p) => tones(p, 0.2)),
+                        age: 0,
+                    }
+                },
+                step() {
+                    art.age++
+                    if (world.done) art.rest++
+                    else {
+                        art.rest = 0
+                        world.step()
+                    }
+                },
+                paint() {
+                    if (art.rest > 90) return
+                    image(cloth, 0, 0)
+                    const { nodes } = world,
+                        wide = world.widths(),
+                        c = drawingContext,
+                        line = (i) => {
+                            const a = nodes[nodes[i].from],
+                                b = nodes[i]
+                            c.beginPath()
+                            c.moveTo(a.x * S, a.y * S)
+                            c.lineTo(b.x * S, b.y * S)
+                            c.stroke()
+                        },
+                        foot = (i) => 1 + 1.1 * Math.max(0, 1 - i / 7) ** 2
+                    /* the light that is still to be reached */
+                    c.fillStyle = mixed({ cream: 1 })
+                    c.globalAlpha = 0.7
+                    for (const b of world.buds) c.fillRect(b.x * S - 1.5, b.y * S - 1.5, 3, 3)
+                    c.globalAlpha = 1
+                    c.lineCap = 'round'
+                    c.strokeStyle = mixed({ deep: 1 })
+                    for (let i = 1; i < nodes.length; i++) {
+                        c.lineWidth = Math.max(2.2, S * 0.0024 * wide[i] * foot(i))
+                        line(i)
+                    }
+                    const bark = tones({ red: 2, gold: 2, deep: 3 }, 0.12)
+                    for (let i = 1; i < nodes.length; i++) {
+                        if (wide[i] < 2) continue
+                        c.strokeStyle = bark[i % 5]
+                        c.lineWidth = S * 0.0017 * wide[i] * foot(i)
+                        line(i)
+                    }
+                    for (let layer = 0; layer < 7; layer++)
+                        for (let i = 1; i < nodes.length; i++) {
+                            if (wide[i] > 3.2 || chance(i, layer) > (layer < 5 ? 0.3 : 0.12)) continue
+                            const n = nodes[i],
+                                f = nodes[n.from],
+                                open = Math.min(1, (art.age - n.born) / 50),
+                                long = S * (0.02 + 0.016 * chance(i, layer + 10)) * open * (2 - open),
+                                a = Math.atan2(n.y - f.y, n.x - f.x) + (chance(i, layer + 20) < 0.5 ? -1 : 1) * (0.3 + chance(i, layer + 30)),
+                                x = n.x * S,
+                                y = n.y * S,
+                                ex = x + Math.cos(a) * long,
+                                ey = y + Math.sin(a) * long,
+                                ox = -Math.sin(a) * long * 0.42,
+                                oy = Math.cos(a) * long * 0.42,
+                                mx = (x + ex) / 2,
+                                my = (y + ey) / 2
+                            for (const s of [1, -1]) {
+                                c.fillStyle = art.greens[layer][s > 0 ? 1 : 3]
+                                c.beginPath()
+                                c.moveTo(x, y)
+                                c.quadraticCurveTo(mx + ox * s, my + oy * s, ex, ey)
+                                c.fill()
+                            }
+                        }
+                    const ripe = [...world.fruit].sort((a, b) => a.ripe - b.ripe),
+                        hung = []
+                    for (const b of ripe) {
+                        if (hung.length >= params.fruits) break
+                        const [x, y] = put([b.x, b.y])
+                        if (hung.some((q) => Math.hypot(q[0] - x, q[1] - y) < S * 0.045)) continue
+                        hung.push([x, y])
+                        const r = S * (0.012 + 0.006 * b.ripe) * Math.min(1, (art.age - b.born) / 80)
+                        spot(x, y + 8, r, { red: 2, deep: 1 })
+                        spot(x - r * 0.12, y + 8 - r * 0.15, r * 0.82, { red: 1 })
+                        spot(x - r * 0.35, y + 8 - r * 0.4, r * 0.24, { red: 1, gold: 2 })
+                    }
+                },
+                touch(x, y) {
+                    if (y < world.ground * S) world.shine(x / S, y / S)
+                },
+            },
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // P5
+        // ═══════════════════════════════════════════════════════════════════════
+
+        function setup() {
+            const canvas = createCanvas(W, H)
+            pixelDensity(1)
+            canvas.parent('canvas-container')
+            canvas.mousePressed(() => {
+                ARTISTS[pieceName].touch?.(mouseX, mouseY)
+                if (paused) show()
+            })
+            canvas.elt.setAttribute('role', 'img')
+            document.querySelector('.loading').remove()
+            ready = true
+            initializeSystem()
+            /* who asked for less motion gets the grown picture, standing still */
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                for (let i = 0; i < 260; i++) tick()
+                show()
+                togglePause()
+            }
+        }
+
+        function initializeSystem() {
+            if (!ready) return
+            randomSeed(params.seed)
+            noiseSeed(params.seed)
+            steps = 0
+            cloth?.remove()
+            ARTISTS[pieceName].start()
+            show()
+        }
+
+        function tick() {
+            ARTISTS[pieceName].step()
+            steps++
+        }
+
+        function show() {
+            ARTISTS[pieceName].paint()
+        }
+
+        function draw() {
+            if (paused) return
+            tick()
+            show()
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // UI
+        // ═══════════════════════════════════════════════════════════════════════
+
+        const el = (id) => document.getElementById(id)
+
+        function buildControls() {
+            const piece = PIECES[pieceName]
+            el('title').textContent = piece.name
+            el('subtitle').textContent = piece.about
+            el('hint').textContent = piece.hint
+            el('pieces').innerHTML = Object.entries(PIECES)
+                .map(([key, p]) => `<button class="button" aria-pressed="${key === pieceName}" onclick="choose('${key}')">${p.name}</button>`)
+                .join('')
+            el('parameters').innerHTML = Object.entries(piece.sliders)
+                .map(
+                    ([key, [label, least, most, step]]) => `<div class="control-group">
+                    <label for="${key}">${label}</label>
+                    <div class="slider-container">
+                        <input type="range" id="${key}" min="${least}" max="${most}" step="${step}" value="${params[key]}" oninput="updateParam('${key}', this.value)">
+                        <span class="value-display" id="${key}-value">${params[key]}</span>
+                    </div>
+                </div>`,
+                )
+                .join('')
+            el('colors').innerHTML = Object.entries(PAINTS)
+                .map(
+                    ([key, label]) => `<div class="color-group">
+                    <label for="paint-${key}">${label}</label>
+                    <div class="color-picker-container">
+                        <input type="color" id="paint-${key}" value="${params.paint[key]}" onchange="updateColor('${key}', this.value)">
+                        <span class="color-value" id="paint-${key}-value">${params.paint[key]}</span>
+                    </div>
+                </div>`,
+                )
+                .join('')
+            updateSeedDisplay()
+        }
+
+        function choose(name) {
+            const seed = params.seed
+            pieceName = name
+            params = { ...defaults(name), seed }
+            if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name)
+            buildControls()
+            initializeSystem()
+        }
+
+        function updateParam(name, value) {
+            params[name] = Number(value)
+            el(name + '-value').textContent = value
+            /* what can change in a living world does; the rest starts a new one */
+            if (!['requests', 'grains', 'rounds', 'fruits'].includes(name)) initializeSystem()
+            else if (pieceName === 'canopy') art.rest = 0
+        }
+
+        function updateColor(name, value) {
+            params.paint[name] = value
+            el('paint-' + name + '-value').textContent = value
+            initializeSystem()
+        }
+
+        function togglePause() {
+            paused = !paused
+            el('pause').textContent = paused ? 'Play' : 'Pause'
+        }
+
+        function updateSeedDisplay() {
+            el('seed-input').value = params.seed
+        }
+
+        function updateSeed() {
+            const seed = parseInt(el('seed-input').value)
+            if (seed > 0) {
+                params.seed = seed
+                initializeSystem()
+            }
+            updateSeedDisplay()
+        }
+
+        function previousSeed() {
+            params.seed = Math.max(1, params.seed - 1)
+            updateSeedDisplay()
+            initializeSystem()
+        }
+
+        function nextSeed() {
+            params.seed = params.seed + 1
+            updateSeedDisplay()
+            initializeSystem()
+        }
+
+        function randomSeedAndUpdate() {
+            params.seed = Math.floor(Math.random() * 999999) + 1
+            updateSeedDisplay()
+            initializeSystem()
+        }
+
+        function resetParameters() {
+            params = defaults(pieceName)
+            buildControls()
+            initializeSystem()
+        }
+
+        window.addEventListener('hashchange', () => {
+            const name = location.hash.slice(1)
+            if (PIECES[name] && name !== pieceName) choose(name)
+        })
+        /* a page in a frame may not start a download */
+        if (window.top !== window) el('save').remove()
+        /* a new version of the page comes back where the visitor was */
+        window.claude?.hot?.snapshot?.(() => ({ pieceName, params }))
+        window.claude?.hot?.ready?.((was) => {
+            if (!PIECES[was?.pieceName]) return
+            pieceName = was.pieceName
+            params = { ...defaults(pieceName), ...was.params }
+            buildControls()
+            initializeSystem()
+        })
+        buildControls()
+    </script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { canopy, digest, sandpile, veins } from "./emergent.js"
 import { crossing, harvest, terraces } from "./fields.js"
 import { current, orchard, pond } from "./orchard.js"
 import {
@@ -42,4 +43,8 @@ export const SCENES = {
   lines,
   assistant,
   lanterns,
+  veins,
+  digest,
+  sandpile,
+  canopy,
 }

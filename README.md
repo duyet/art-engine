@@ -43,6 +43,8 @@ drawCard(canvas, { preset: "duyet", title: "My post" })
 
 For a live page with every plate, run `python3 -m http.server` here and open `http://localhost:8000/examples/gallery.html`.
 
+Four scenes are not composed at all: `veins`, `digest`, `sandpile` and `canopy` are small simulations that run for a while and are then painted. `examples/living.html` shows the same four alive in p5.js, with seeds, sliders and a canvas you can touch. Open it in a browser; it loads p5.js from a CDN. [The idea behind them](living/philosophy.md).
+
 ## For an agent
 
 `skills/art-engine/SKILL.md` teaches a Claude agent to make cards with the command line. In Claude Code, copy or link that folder into `.claude/skills/`; elsewhere add the folder as a skill.

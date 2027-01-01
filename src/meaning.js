@@ -256,6 +256,25 @@ export const PAINTED = {
       "Lanterns on one string in the order they were hung: releases, and the newest is the brightest.",
     counts: "lanterns = releases",
   },
+  /* scenes that nobody composed: a few rules run, and the picture is what comes of it (living/philosophy.md) */
+  veins: {
+    caption:
+      "Ways that are used grow wide, and when a door is shut the net finds a way round: a gateway that routes.",
+    counts: "doors = models or providers",
+  },
+  digest: {
+    caption: "Everyone talks at once, doubt fades, and a few lines are left to read.",
+    counts: "lines that are left",
+  },
+  sandpile: {
+    caption: "The sand topples as it likes, and nothing that happens in the box leaves the box.",
+    counts: "places where the sand falls",
+  },
+  canopy: {
+    caption:
+      "A tree that is not told its shape: it grows to the light, and carries what it reached.",
+    counts: "fruits",
+  },
 }
 
 /* The words that pick a painted scene, as WORDS does for the plates. It belongs to the painted editions. */

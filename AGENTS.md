@@ -5,8 +5,10 @@ The plate engine for anyrouter.dev, duyet.net and Claude agents. Plain JavaScrip
 - `src/`: the engine and the cards. Runs in a browser; imports only its own files, so the folder can be copied.
   - `covers.js` slug to picture, frozen editions. `meaning.js` captions and words. `press.js` tools of a plate. `instruments.js`, `nature.js` the 18 plates. `palettes.js`, `brand.js` colors. `card.js` layout, presets, logo paths.
   - `brush.js` the paint and brush of the `gouache` family, the newest editions. `orchard.js`, `fields.js` scenes for posts, `sites.js`, `pages.js` the scene of each site, `things.js` what they share (a robot, a page, a bubble), `scenes.js` the list.
+  - `living.js` four simulations with no pixels in them, `emergent.js` the scenes that paint their state.
   - `cells.js`, `dial.js`, `grain.js`, `collage.js` families of older editions, `maths.js` free to use by name.
 - `node/`: `canvas.js` a small canvas (filled shapes only, no scaling), `font.js` TrueType outlines and kerning, `png.js`, `logo.js`.
+- `living/`: the same simulations alive in p5.js, made with Anthropic's algorithmic-art skill: `philosophy.md` first, then `viewer.html` on the skill's template. `npm run examples` writes `examples/living.html` from it. p5.js comes from a CDN in that page only.
 - `slideshow/`: four carousel slides from JSON. The one folder with a dependency (sharp, in its own `package.json`); run its tests there. Not in the published package.
 - `bin/art.js`: the command line. `skills/art-engine/SKILL.md` documents it for agents; change both together.
 - `test/editions.test.js`: what may never change. `test/reference/`: pictures made by the source repositories; never draw them again with this code.

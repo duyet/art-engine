@@ -29,6 +29,15 @@ The newest editions are painted (`gouache`). A site has one scene of its own tha
 3. Look at it at 600x630, 1200x750 and 432x288. No readable words, no logo, no character of somebody else.
 4. Add its line to `looks` in `test/painted.json`. `PAINTED_WORDS` and the painted editions are frozen: a slug gets the new scene in the next edition.
 
+## Add a living piece
+
+Use the `algorithmic-art` skill of anthropics/skills and keep its order: the idea in words, then the rules, then the parameters, then the picture.
+
+1. Add to `living/philosophy.md` only what the new piece changes in the idea. The rule must be a true sentence about the subject, such as "a way that is used grows wide".
+2. Write the simulation in `src/living.js`: no pixels, no colors, all chance from `random` and `noise`, sizes in a space of area 1. Test its law in `test/living.test.js`.
+3. Paint its state in `src/emergent.js` and register it like any painted scene, and give it an artist and its sliders in `living/viewer.html`.
+4. Run `npm run examples`, open `examples/living.html`, and try each slider at both ends.
+
 ## Add a preset
 
 Add a site with its own palettes to `src/covers.js` and `src/palettes.js` (no palette is shared between sites), and its name and logo to `PRESETS` in `src/card.js`. Only for sites of our own; anybody else passes `preset: { site: "neutral", name, logo }`.

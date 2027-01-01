@@ -1,7 +1,8 @@
 /* Draws the pictures in examples/ again: npm run examples */
-import { writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { renderCard, renderPlate } from "../node/index.js"
 import { coatFor } from "../src/index.js"
+import { COATS } from "../src/palettes.js"
 
 const save = (name, png) => {
   writeFileSync(new URL(`../examples/${name}.png`, import.meta.url), png)
@@ -39,3 +40,16 @@ save(
   "plate-contour",
   renderPlate({ slug: "cheap-and-fast", edition: 1, w: 1200, h: 630, colors: 128 }),
 )
+
+/* the living pieces, alive: one page that holds the worlds of src/living.js and loads p5.js */
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8")
+const worlds = read("../src/living.js")
+  .replace(/import (\{[^}]*\}) from "\.\/core\.js"/, "const $1 = Math")
+  .replaceAll("export function", "function")
+writeFileSync(
+  new URL("../examples/living.html", import.meta.url),
+  read("../living/viewer.html")
+    .replace("/* living.js */", () => `${worlds}\n  return { veins, digest, sandbox, canopy }`)
+    .replace("/* coats */ {}", () => JSON.stringify(COATS)),
+)
+console.log("examples/living.html")
