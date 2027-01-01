@@ -93,7 +93,7 @@ export interface ArtOptions {
   /** Plates: numbers to encode in the drawing. */
   facts?: PlateFacts
   /** Plates: draw bare paper of this role instead of a picture, to set type on. */
-  ground?: keyof PlatePalette
+  ground?: keyof PlatePalette | "ground"
   /** Plates: pixels per unit, when the canvas is scaled. `draw` sets it. */
   scale?: number
   /** Font of the dial numerals. */
