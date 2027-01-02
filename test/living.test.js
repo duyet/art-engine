@@ -25,6 +25,32 @@ test("veins: a shut door gets nothing, and the others are still reached", () => 
   }
 })
 
+test("veins: in a wide or a narrow frame, each open door hangs on the source by painted tubes", () => {
+  for (const [w, h] of [
+    [1.38, 0.72],
+    [0.98, 1.02],
+    [0.9, 1.11],
+  ])
+    for (let seed = 1; seed <= 4; seed++) {
+      const net = veins({ ...space(seed), w, h, doors: 10, thrift: 0.36 })
+      for (let i = 0; i < 90; i++) net.step()
+      const { x, y } = net.nodes[net.exits[1].node]
+      net.toggle(x, y, 0.06)
+      for (let i = 0; i < 110; i++) net.step()
+      const ways = net.lines(0.00012).map((l) => [`${l.points[0]}`, `${l.points.at(-1)}`]),
+        at = (i) => `${[net.nodes[i].x, net.nodes[i].y]}`,
+        reached = new Set([at(net.source)])
+      for (let size = 0; size < reached.size; ) {
+        size = reached.size
+        for (const way of ways)
+          if (way.some((p) => reached.has(p))) for (const p of way) reached.add(p)
+      }
+      const open = net.exits.filter((e) => !net.nodes[e.node].shut)
+      assert.ok(open.length > 7)
+      for (const e of open) assert.ok(reached.has(at(e.node)), `seed ${seed} at ${w} by ${h}`)
+    }
+})
+
 test("digest: nobody is lost, and the right side is in lines", () => {
   const talk = digest({ ...space(), voices: 400, lines: 5 })
   for (let i = 0; i < 400; i++) talk.step()
