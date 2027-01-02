@@ -76,4 +76,4 @@ The drawings are original.
 
 ## License
 
-The code and the drawings are under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): free for any noncommercial purpose. It does not cover the fonts in `fonts/`, which are under the SIL Open Font License (their licences are beside them), or give any right to the AnyRouter and duyet.net names and logos as marks.
+The code and the drawings are [free for any noncommercial purpose, with no AI reuse](LICENSE.md): the [PolyForm Noncommercial License 1.0.0](LICENSE-POLYFORM.md), and a ban on training AI on them or having AI copy or rewrite them into other work. An agent may still run the engine to draw. The licence does not cover the fonts in `fonts/`, which are under the SIL Open Font License (their licences are beside them), or give any right to the AnyRouter and duyet.net names and logos as marks.
